@@ -305,11 +305,12 @@ class ReporteController extends Controller
 
         $ids      = array_map(fn($h) => $h->nota, $historialRows);
         $prodsMap = [];
+        $detallesMap = [];
 
         if (!empty($ids)) {
             $placeholders = implode(',', array_fill(0, count($ids), '?'));
             $details = DB::select("
-                SELECT vd.venta_id, vd.cantidad, p.nombre
+                SELECT vd.id AS detalle_id, vd.venta_id, vd.producto_id, vd.cantidad, vd.precio_unitario, p.nombre
                 FROM ventas_detalle vd
                 INNER JOIN productos p ON vd.producto_id = p.id
                 WHERE vd.venta_id IN ({$placeholders})
@@ -317,12 +318,20 @@ class ReporteController extends Controller
 
             foreach ($details as $d) {
                 $prodsMap[$d->venta_id][] = "{$d->cantidad}x {$d->nombre}";
+                $detallesMap[$d->venta_id][] = [
+                    'detalle_id'      => (int) $d->detalle_id,
+                    'producto_id'     => (int) $d->producto_id,
+                    'nombre'          => $d->nombre,
+                    'cantidad'        => (int) $d->cantidad,
+                    'precio_unitario' => (float) $d->precio_unitario,
+                ];
             }
         }
 
-        $historialFinal = array_map(function ($h) use ($prodsMap) {
+        $historialFinal = array_map(function ($h) use ($prodsMap, $detallesMap) {
             $row = (array)$h;
             $row['productos'] = implode(', ', $prodsMap[$h->nota] ?? []);
+            $row['detalles'] = $detallesMap[$h->nota] ?? [];
             return $row;
         }, $historialRows);
 

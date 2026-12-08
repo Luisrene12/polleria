@@ -242,6 +242,150 @@ class VentaController extends Controller
     }
 
     /**
+     * Editar una venta (cantidades, cliente, método de pago), ajustar stock y auditar.
+     */
+    public function actualizar(Request $request, $id)
+    {
+        $user = $request->user();
+        if (!$user->hasPermiso('ventas.edit')) {
+            return response()->json(['message' => 'No tienes permiso para editar ventas.'], 403);
+        }
+
+        $query = Venta::with('detalles')->where('id', $id);
+        if (!$user->isSuperAdmin()) {
+            $query->where('negocio_id', $user->negocio_id);
+        }
+        $venta = $query->first();
+
+        if (!$venta) {
+            return response()->json(['message' => 'Venta no encontrada'], 404);
+        }
+
+        $validated = $request->validate([
+            'cliente'             => ['nullable', 'string', 'max:150'],
+            'metodo_pago'         => ['sometimes', 'required', 'string', Rule::in(['efectivo', 'tarjeta', 'qr', 'mixto'])],
+            'items'               => ['sometimes', 'required', 'array', 'min:1'],
+            'items.*.producto_id' => ['required_with:items', 'integer'],
+            'items.*.cantidad'    => ['required_with:items', 'integer', 'min:1'],
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $totalAnterior = (float) $venta->total;
+            $nuevoTotal = $totalAnterior;
+
+            if (isset($validated['items'])) {
+                $detallesActuales = $venta->detalles->keyBy('producto_id');
+                $nuevosIds = [];
+                $nuevoTotal = 0.0;
+
+                foreach ($validated['items'] as $item) {
+                    $prodId = (int) $item['producto_id'];
+                    $nuevaCant = (int) $item['cantidad'];
+                    $nuevosIds[] = $prodId;
+
+                    $prod = Producto::where('id', $prodId)
+                        ->where('negocio_id', $venta->negocio_id)
+                        ->first();
+
+                    if (!$prod) {
+                        DB::rollBack();
+                        return response()->json(['message' => "Producto #{$prodId} no encontrado"], 422);
+                    }
+
+                    $detalleExistente = $detallesActuales->get($prodId);
+                    $cantAnterior = $detalleExistente ? (int) $detalleExistente->cantidad : 0;
+                    $diff = $nuevaCant - $cantAnterior;
+
+                    if ($diff > 0) {
+                        if ($prod->stock < $diff) {
+                            DB::rollBack();
+                            return response()->json(['message' => "Stock insuficiente para '{$prod->nombre}'. Disponible: {$prod->stock}"], 422);
+                        }
+                        $prod->decrement('stock', $diff);
+                    } elseif ($diff < 0) {
+                        $prod->increment('stock', abs($diff));
+                    }
+
+                    $precioUnit = $detalleExistente
+                        ? (float) $detalleExistente->precio_unitario
+                        : max(0, round((float) $prod->precio_venta - max(0, (float) ($prod->descuento ?? 0)), 2));
+
+                    $subtotal = round($precioUnit * $nuevaCant, 2);
+                    $nuevoTotal += $subtotal;
+
+                    if ($detalleExistente) {
+                        $detalleExistente->update([
+                            'cantidad' => $nuevaCant,
+                            'subtotal' => $subtotal,
+                        ]);
+                    } else {
+                        VentaDetalle::create([
+                            'venta_id'        => $venta->id,
+                            'producto_id'     => $prodId,
+                            'cantidad'        => $nuevaCant,
+                            'precio_unitario' => $precioUnit,
+                            'subtotal'        => $subtotal,
+                        ]);
+                    }
+                }
+
+                // Devolver stock de productos eliminados del ticket
+                foreach ($detallesActuales as $prodId => $det) {
+                    if (!in_array((int) $prodId, $nuevosIds, true)) {
+                        Producto::where('id', $prodId)
+                            ->where('negocio_id', $venta->negocio_id)
+                            ->increment('stock', $det->cantidad);
+                        $det->delete();
+                    }
+                }
+
+                $nuevoTotal = round($nuevoTotal, 2);
+            }
+
+            $metodo = $validated['metodo_pago'] ?? $venta->metodo_pago;
+            $montoEfectivo = $metodo === 'efectivo' ? $nuevoTotal : ($metodo === 'mixto' ? min((float) $venta->monto_efectivo, $nuevoTotal) : 0);
+            $montoTarjeta = in_array($metodo, ['qr', 'tarjeta'], true) ? $nuevoTotal : ($metodo === 'mixto' ? max(0, round($nuevoTotal - $montoEfectivo, 2)) : 0);
+
+            $venta->update([
+                'cliente'        => array_key_exists('cliente', $validated) ? (trim($validated['cliente'] ?? '') ?: 'Cliente Mostrador') : $venta->cliente,
+                'metodo_pago'    => $metodo,
+                'total'          => $nuevoTotal,
+                'monto_efectivo' => $montoEfectivo,
+                'monto_tarjeta'  => $montoTarjeta,
+            ]);
+
+            ComprobanteEmitido::where('venta_id', $venta->id)
+                ->where('negocio_id', $venta->negocio_id)
+                ->update([
+                    'monto'          => $nuevoTotal,
+                    'nombre_cliente' => $venta->cliente,
+                ]);
+
+            AuditoriaService::registrar(
+                'editar_venta',
+                'ventas',
+                $venta->id,
+                $venta->negocio_id,
+                ['total' => $totalAnterior],
+                ['total' => $nuevoTotal, 'metodo_pago' => $metodo],
+                'Venta modificada y stock ajustado por administrador'
+            );
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Venta actualizada y stock ajustado correctamente',
+                'total'   => $nuevoTotal,
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('🛡️ Error al editar venta: ' . $e->getMessage());
+            return response()->json(['message' => 'Error al actualizar la venta'], 500);
+        }
+    }
+
+    /**
      * Anular una venta, reintegrar stock, anular comprobantes y auditar.
      */
     public function eliminar(Request $request, $id)

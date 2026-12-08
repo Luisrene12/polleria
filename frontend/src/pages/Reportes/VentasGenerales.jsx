@@ -139,18 +139,63 @@ export default function VentasGenerales() {
         }
     };
 
-    const handleEditar = async (venta) => {
-        const nuevoCliente = window.prompt('Editar nombre del cliente:', venta.cliente);
-        if (nuevoCliente === null) return;
+    const [ventaEditando, setVentaEditando] = useState(null);
+    const [editForm, setEditForm] = useState({ cliente: '', metodo_pago: 'efectivo', items: [] });
+    const [guardandoEdicion, setGuardandoEdicion] = useState(false);
+
+    const handleEditar = (venta) => {
+        setVentaEditando(venta);
+        setEditForm({
+            cliente: venta.cliente || 'Cliente Mostrador',
+            metodo_pago: venta.metodo_pago || 'efectivo',
+            items: Array.isArray(venta.detalles) ? venta.detalles.map(d => ({ ...d })) : [],
+        });
+    };
+
+    const handleCambiarCantidadItem = (index, delta) => {
+        setEditForm(prev => ({
+            ...prev,
+            items: prev.items.map((it, idx) => {
+                if (idx !== index) return it;
+                const nueva = Math.max(1, Number(it.cantidad) + delta);
+                return { ...it, cantidad: nueva };
+            })
+        }));
+    };
+
+    const handleQuitarItem = (index) => {
+        setEditForm(prev => {
+            if (prev.items.length <= 1) {
+                toast.error('La venta debe tener al menos un producto (o elimínala)');
+                return prev;
+            }
+            return { ...prev, items: prev.items.filter((_, idx) => idx !== index) };
+        });
+    };
+
+    const handleGuardarEdicion = async (e) => {
+        e.preventDefault();
+        if (!ventaEditando) return;
+        setGuardandoEdicion(true);
         try {
-            await editarVenta(venta.nota, { 
-                cliente: nuevoCliente, 
-                metodo_pago: venta.metodo_pago 
-            });
-            toast.success('Venta actualizada');
+            const payload = {
+                cliente: editForm.cliente,
+                metodo_pago: editForm.metodo_pago,
+            };
+            if (editForm.items.length > 0) {
+                payload.items = editForm.items.map(it => ({
+                    producto_id: it.producto_id,
+                    cantidad: Number(it.cantidad),
+                }));
+            }
+            const res = await editarVenta(ventaEditando.nota, payload);
+            toast.success(res.message || 'Venta actualizada y stock ajustado');
+            setVentaEditando(null);
             fetchTodosLosDatos(fechaInicio, fechaFin);
         } catch (error) {
-            toast.error('Error al actualizar venta');
+            toast.error(error.response?.data?.message || 'Error al actualizar venta');
+        } finally {
+            setGuardandoEdicion(false);
         }
     };
 
@@ -1175,6 +1220,120 @@ export default function VentasGenerales() {
                     </div>
                     <div className="text-center text-[9px] mt-4 pt-2 border-t border-black border-dashed">
                         ¡GRACIAS POR SU COMPRA!
+                    </div>
+                </div>
+            )}
+
+            {/* MODAL: EDITAR VENTA Y CANTIDADES */}
+            {ventaEditando && (
+                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+                    <div className="bg-[#11141c] border border-orange-500/40 rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-4">
+                        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                            <div>
+                                <h3 className="text-lg font-[950] text-white">✏️ Editar Venta #{ventaEditando.nota}</h3>
+                                <p className="text-xs text-zinc-400">Ajusta cantidades (el stock se devuelve automáticamente)</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setVentaEditando(null)}
+                                className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-rose-500 text-zinc-300 hover:text-white flex items-center justify-center text-xs font-black cursor-pointer"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleGuardarEdicion} className="space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="text-[11px] font-black uppercase tracking-wider text-zinc-400 block mb-1">Cliente</label>
+                                    <input
+                                        type="text"
+                                        value={editForm.cliente}
+                                        onChange={(e) => setEditForm(p => ({ ...p, cliente: e.target.value }))}
+                                        className="w-full px-3.5 py-2 bg-[#171b23] border border-white/10 rounded-xl text-sm font-bold text-white outline-none focus:border-orange-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[11px] font-black uppercase tracking-wider text-zinc-400 block mb-1">Método de Pago</label>
+                                    <select
+                                        value={editForm.metodo_pago}
+                                        onChange={(e) => setEditForm(p => ({ ...p, metodo_pago: e.target.value }))}
+                                        className="w-full px-3.5 py-2 bg-[#171b23] border border-white/10 rounded-xl text-sm font-bold text-white outline-none focus:border-orange-500"
+                                    >
+                                        <option value="efectivo">Efectivo</option>
+                                        <option value="qr">QR</option>
+                                        <option value="tarjeta">Tarjeta</option>
+                                        <option value="mixto">Mixto</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            {editForm.items.length > 0 && (
+                                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                    <label className="text-[11px] font-black uppercase tracking-wider text-zinc-400 block">Productos del Ticket</label>
+                                    {editForm.items.map((it, idx) => (
+                                        <div key={it.detalle_id || `${it.producto_id}-${idx}`} className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#171b23] border border-white/5">
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-extrabold text-white truncate">{it.nombre}</p>
+                                                <p className="text-[11px] text-zinc-400">Bs. {Number(it.precio_unitario).toFixed(2)} c/u</p>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleCambiarCantidadItem(idx, -1)}
+                                                    className="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-black cursor-pointer"
+                                                >
+                                                    -
+                                                </button>
+                                                <span className="w-7 text-center text-sm font-black text-amber-400">{it.cantidad}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleCambiarCantidadItem(idx, 1)}
+                                                    className="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-black cursor-pointer"
+                                                >
+                                                    +
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleQuitarItem(idx)}
+                                                    className="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-black cursor-pointer ml-1"
+                                                    title="Quitar producto"
+                                                >
+                                                    🗑️
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#171b23] border border-white/10">
+                                <span className="text-xs font-black uppercase tracking-wider text-zinc-400">Nuevo Total</span>
+                                <span className="text-xl font-[950] text-amber-400">
+                                    Bs. {(editForm.items.length > 0
+                                        ? editForm.items.reduce((acc, it) => acc + (Number(it.precio_unitario) * Number(it.cantidad)), 0)
+                                        : Number(ventaEditando.total || 0)
+                                    ).toFixed(2)}
+                                </span>
+                            </div>
+
+                            <div className="flex justify-end gap-2.5 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setVentaEditando(null)}
+                                    className="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold cursor-pointer"
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={guardandoEdicion}
+                                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                                >
+                                    {guardandoEdicion ? 'Guardando...' : 'Guardar Cambios'}
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}

@@ -162,6 +162,7 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
     // 4. Ventas
     Route::prefix('ventas')->group(function () {
         Route::post('/', [VentaController::class, 'registrar']);
+        Route::put('/{id}', [VentaController::class, 'actualizar']);
         Route::delete('/{id}', [VentaController::class, 'eliminar']);
         Route::get('/ultimas', [VentaController::class, 'getUltimasVentas']);
     });
