@@ -6,7 +6,8 @@ const pino = require('pino');
 const { 
   default: makeWASocket, 
   DisconnectReason, 
-  useMultiFileAuthState
+  useMultiFileAuthState,
+  fetchLatestBaileysVersion
 } = require('@whiskeysockets/baileys');
 
 const app = express();
@@ -38,6 +39,7 @@ async function initWhatsApp() {
     }
 
     const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    const { version } = await fetchLatestBaileysVersion();
 
     // Limpiar listeners del socket previo si existía
     if (sock) {
@@ -49,6 +51,7 @@ async function initWhatsApp() {
     }
 
     sock = makeWASocket({
+      version,
       auth: state,
       printQRInTerminal: true,
       logger,
