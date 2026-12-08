@@ -14,6 +14,11 @@ class ConfiguracionNegocioController extends Controller
     public function get(Request $request)
     {
         $user = $request->user();
+        if ($user && !$user->hasPermiso('ajustes.view')) {
+            return response()->json([
+                'message' => 'No tienes permiso para ver la configuración del restaurante.'
+            ], 403);
+        }
 
         $negocio = null;
         if ($user && $user->negocio_id) {

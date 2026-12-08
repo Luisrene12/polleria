@@ -231,13 +231,15 @@ export default function ProductosAdmin() {
           </div>
 
           {/* Lado derecho: Botón + Nuevo Producto */}
-          <button
-            onClick={() => abrirModal()}
-            className="px-6 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full font-[950] text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-orange-500/40 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
-          >
-            <span className="text-base leading-none">＋</span> 
-            <span>Nuevo Producto</span>
-          </button>
+          {tienePermiso('productos.create') && (
+            <button
+              onClick={() => abrirModal()}
+              className="px-6 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full font-[950] text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-orange-500/40 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
+            >
+              <span className="text-base leading-none">＋</span> 
+              <span>Nuevo Producto</span>
+            </button>
+          )}
         </div>
 
         {/* 2. LAS 4 TARJETAS KPI CON SUS OLAS DE COLOR EN LA BASE (IDÉNTICAS AL SCREENSHOT) */}

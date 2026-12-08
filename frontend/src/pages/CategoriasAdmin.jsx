@@ -134,13 +134,15 @@ export default function CategoriasAdmin() {
           </div>
 
           {/* Lado derecho: Botón + NUEVA CATEGORÍA Más Grande */}
-          <button 
-            onClick={() => openModal()}
-            className="px-7 py-3 sm:px-8 sm:py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full font-[950] text-xs sm:text-sm uppercase tracking-wider shadow-xl shadow-orange-500/40 transition-all flex items-center gap-2 cursor-pointer active:scale-95 shrink-0"
-          >
-            <span className="text-lg leading-none">＋</span> 
-            <span>NUEVA CATEGORÍA</span>
-          </button>
+          {tienePermiso('categorias.create') && (
+            <button 
+              onClick={() => openModal()}
+              className="px-7 py-3 sm:px-8 sm:py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full font-[950] text-xs sm:text-sm uppercase tracking-wider shadow-xl shadow-orange-500/40 transition-all flex items-center gap-2 cursor-pointer active:scale-95 shrink-0"
+            >
+              <span className="text-lg leading-none">＋</span> 
+              <span>NUEVA CATEGORÍA</span>
+            </button>
+          )}
         </div>
 
         {/* 2. LISTA DE FILAS PÍLDORA CON RESPLANDOR NARANJA LATERAL */}

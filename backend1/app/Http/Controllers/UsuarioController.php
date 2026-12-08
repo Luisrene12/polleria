@@ -16,6 +16,9 @@ class UsuarioController extends Controller
     public function getAll(Request $request)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('usuarios.view') && !$user->hasPermiso('ajustes.view')) {
+            return response()->json(['message' => 'No tienes permiso para ver usuarios.'], 403);
+        }
 
         $query = Usuario::withoutGlobalScope(\App\Scopes\TenantScope::class)
             ->select('id', 'nombre', 'username', 'rol', 'permisos', 'activo', 'negocio_id')
@@ -42,6 +45,9 @@ class UsuarioController extends Controller
     public function getById(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('usuarios.view')) {
+            return response()->json(['message' => 'No tienes permiso para ver usuarios.'], 403);
+        }
 
         $query = Usuario::withoutGlobalScope(\App\Scopes\TenantScope::class)
             ->select('id', 'nombre', 'username', 'rol', 'permisos', 'activo', 'negocio_id')

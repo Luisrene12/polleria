@@ -204,13 +204,15 @@ export default function UsuariosAdmin() {
           </div>
 
           {/* Lado derecho: Botón + Nuevo Usuario */}
-          <button
-            onClick={() => openModal()}
-            className="px-6 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full font-[950] text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-orange-500/40 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
-          >
-            <span className="text-base leading-none">＋</span> 
-            <span>Nuevo Usuario</span>
-          </button>
+          {tienePermiso('usuarios.create') && (
+            <button
+              onClick={() => openModal()}
+              className="px-6 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full font-[950] text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-orange-500/40 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
+            >
+              <span className="text-base leading-none">＋</span> 
+              <span>Nuevo Usuario</span>
+            </button>
+          )}
         </div>
 
         {/* 2. BARRA DE BÚSQUEDA Y FILTROS ESTILO PÍLDORA */}

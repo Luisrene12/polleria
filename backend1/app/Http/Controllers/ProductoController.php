@@ -291,6 +291,9 @@ class ProductoController extends Controller
     public function updateStock(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('productos.edit')) {
+            return response()->json(['message' => 'No tienes permiso para ajustar stock de productos.'], 403);
+        }
         $query = Producto::where('id', $id);
         if (!$user->isSuperAdmin()) {
             $query->where('negocio_id', $user->negocio_id);

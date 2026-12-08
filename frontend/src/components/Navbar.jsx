@@ -199,7 +199,7 @@ export default function Navbar() {
             )}
 
             {/* USUARIOS */}
-            {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('usuarios.view') && hasModulo('usuarios_roles') && (
+            {tienePermiso('usuarios.view') && hasModulo('usuarios_roles') && (
               <Link 
                 to="/usuarios" 
                 className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
@@ -214,7 +214,7 @@ export default function Navbar() {
             )}
 
             {/* CONFIGURACIÓN DEL RESTAURANTE */}
-            {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('ajustes.view') && (
+            {tienePermiso('ajustes.view') && (
               <Link 
                 to="/configuracion" 
                 className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
@@ -336,13 +336,13 @@ export default function Navbar() {
                    <span>WHATSAPP</span>
                 </Link>
               )}
-              {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('usuarios.view') && hasModulo('usuarios_roles') && (
+              {tienePermiso('usuarios.view') && hasModulo('usuarios_roles') && (
                 <Link onClick={() => setIsMenuOpen(false)} to="/usuarios" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/usuarios') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
                    <span>👥</span>
                    <span>USUARIOS</span>
                 </Link>
               )}
-              {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('ajustes.view') && (
+              {tienePermiso('ajustes.view') && (
                 <Link onClick={() => setIsMenuOpen(false)} to="/configuracion" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/configuracion') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
                    <span>⚙️</span>
                    <span>CONFIGURACIÓN</span>

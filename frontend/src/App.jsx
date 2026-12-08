@@ -78,12 +78,12 @@ function App() {
                   <Route path="/whatsapp"           element={<WhatsAppConfig />} />
                   <Route path="/reportes/dashboard" element={<Dashboard />} />
                   <Route path="/reportes/ventas"    element={<VentasGenerales />} />
+                  <Route path="/configuracion"      element={<ConfiguracionRestaurante />} />
+                  <Route path="/usuarios"           element={<UsuariosAdmin />} />
                 </Route>
 
                 {/* Administración — exclusivo administradores y superadministrador */}
                 <Route element={<ProtectedRoute allowedRoles={['super_admin', 'admin']} />}>
-                  <Route path="/configuracion"       element={<ConfiguracionRestaurante />} />
-                  <Route path="/usuarios"            element={<UsuariosAdmin />} />
                   <Route path="/facturacion"         element={<FacturacionRestaurante />} />
                   <Route path="/reportes/productos"  element={<VentasPorProducto />} />
                   <Route path="/reportes/cajeros"    element={<VentasPorCajero />} />
