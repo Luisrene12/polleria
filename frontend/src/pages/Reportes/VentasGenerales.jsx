@@ -233,34 +233,37 @@ export default function VentasGenerales() {
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(18);
         doc.setTextColor(0, 0, 0);
-        doc.text('POLLER\u00CDA "EL POLL\u00D3N"', pageW / 2, 22, { align: 'center' });
+        const nombreNegocio = (user?.negocio?.nombre_comercial || user?.negocio?.nombre || 'POLLER\u00CDA "EL POLL\u00D3N"').toUpperCase();
+        doc.text(nombreNegocio, pageW / 2, 22, { align: 'center' });
 
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(13);
         doc.text('REPORTE DETALLADO DE VENTAS DIARIAS', pageW / 2, 29, { align: 'center' });
 
-        // 2. Fecha y Hora
+        // 2. Fecha, Hora y Usuario / Cajero
         doc.setFontSize(9.5);
-        doc.text(`Fecha: ${fechaBol} | Hora: ${horaBol} (Bolivia)`, 14, 40);
+        doc.text(`Fecha: ${fechaBol} | Hora: ${horaBol} (Bolivia)`, 14, 39);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Usuario / Cajero: ${user?.nombre || user?.username || 'Administrador'}`, 14, 45);
 
         // 3. Resumen de Caja
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(11);
-        doc.text('RESUMEN DE CAJA:', 14, 49);
+        doc.text('RESUMEN DE CAJA:', 14, 53);
         const textWidth = doc.getTextWidth('RESUMEN DE CAJA:');
         doc.setLineWidth(0.3);
-        doc.line(14, 50, 14 + textWidth, 50);
+        doc.line(14, 54, 14 + textWidth, 54);
 
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10);
-        doc.text(`Total Ventas: Bs. ${Number(stats.hoy || 0).toFixed(2)}`, 14, 56);
-        doc.text(`Total Efectivo: Bs. ${Number(stats.totalEfectivo || 0).toFixed(2)}`, 14, 62);
-        doc.text(`Total QR: Bs. ${Number(stats.totalQR || 0).toFixed(2)}`, 14, 68);
+        doc.text(`Total Ventas: Bs. ${Number(stats.hoy || 0).toFixed(2)}`, 14, 60);
+        doc.text(`Total Efectivo: Bs. ${Number(stats.totalEfectivo || 0).toFixed(2)}`, 14, 66);
+        doc.text(`Total QR: Bs. ${Number(stats.totalQR || 0).toFixed(2)}`, 14, 72);
 
         // 4. Detalle de Ventas
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(11);
-        doc.text('DETALLE DE VENTAS', 14, 79);
+        doc.text('DETALLE DE VENTAS', 14, 82);
 
         // 5. Tabla de Ventas idéntica a la imagen
         const filas = historialFiltrado.map(v => [
@@ -273,7 +276,7 @@ export default function VentasGenerales() {
         ]);
 
         autoTable(doc, {
-            startY: 83,
+            startY: 86,
             head: [['Ticket', 'Hora', 'Cliente', 'M\u00E9todo', 'Vendedor', 'Total']],
             body: filas,
             theme: 'plain',
