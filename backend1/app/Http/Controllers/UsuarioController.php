@@ -18,7 +18,7 @@ class UsuarioController extends Controller
         $user = $request->user();
 
         $query = Usuario::withoutGlobalScope(\App\Scopes\TenantScope::class)
-            ->select('id', 'nombre', 'username', 'rol', 'activo', 'negocio_id')
+            ->select('id', 'nombre', 'username', 'rol', 'permisos', 'activo', 'negocio_id')
             ->where('activo', 1);
 
         if (!$user->isSuperAdmin()) {
@@ -28,7 +28,10 @@ class UsuarioController extends Controller
             });
         }
 
-        $usuarios = $query->orderBy('id', 'asc')->get();
+        $usuarios = $query->orderBy('id', 'asc')->get()->map(function ($u) {
+            $u->permisos = $u->getPermisosEfectivos();
+            return $u;
+        });
 
         return response()->json($usuarios);
     }
@@ -41,7 +44,7 @@ class UsuarioController extends Controller
         $user = $request->user();
 
         $query = Usuario::withoutGlobalScope(\App\Scopes\TenantScope::class)
-            ->select('id', 'nombre', 'username', 'rol', 'activo', 'negocio_id')
+            ->select('id', 'nombre', 'username', 'rol', 'permisos', 'activo', 'negocio_id')
             ->where('id', $id)
             ->where('activo', 1);
 
@@ -59,6 +62,8 @@ class UsuarioController extends Controller
                 'message' => 'Usuario no encontrado'
             ], 404);
         }
+
+        $usuario->permisos = $usuario->getPermisosEfectivos();
 
         return response()->json($usuario);
     }
@@ -80,10 +85,15 @@ class UsuarioController extends Controller
             'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:usuarios,username'],
             'pin'      => ['required', 'string', 'min:4', 'max:50'],
             'rol'      => ['required', 'string', Rule::in($allowedRoles)],
+            'permisos' => ['nullable', 'array'],
         ], [
             'username.unique' => 'El nombre de usuario ya se encuentra registrado.',
             'rol.in'          => 'El rol asignado no es válido.',
         ]);
+
+        if (!$user->hasPermiso('usuarios.create')) {
+            return response()->json(['message' => 'No tienes permiso para crear usuarios.'], 403);
+        }
 
         if (!$user->negocio_id && !$user->isSuperAdmin()) {
             return response()->json([
@@ -92,6 +102,17 @@ class UsuarioController extends Controller
         }
 
         $targetNegocioId = $user->negocio_id;
+        $permisosInput = is_array($validated['permisos'] ?? null) ? $validated['permisos'] : [];
+        $permisos = [];
+        foreach (Usuario::ALL_PERMISOS as $permKey) {
+            if (array_key_exists($permKey, $permisosInput)) {
+                $permisos[$permKey] = (bool) $permisosInput[$permKey];
+            } else {
+                $permisos[$permKey] = $validated['rol'] !== 'seller'
+                    ? true
+                    : in_array($permKey, ['ventas.view', 'ventas.create', 'reportes.view'], true);
+            }
+        }
 
         $usuario = Usuario::create([
             'negocio_id' => $targetNegocioId,
@@ -99,6 +120,7 @@ class UsuarioController extends Controller
             'username'   => trim($validated['username']),
             'pin_hash'   => Hash::make((string)$validated['pin']),
             'rol'        => $validated['rol'],
+            'permisos'   => $permisos,
             'activo'     => 1,
             'creado_en'  => now(),
         ]);
@@ -126,6 +148,10 @@ class UsuarioController extends Controller
     {
         $user = $request->user();
 
+        if (!$user->hasPermiso('usuarios.edit') && !$user->hasPermiso('ajustes.edit')) {
+            return response()->json(['message' => 'No tienes permiso para editar usuarios o permisos.'], 403);
+        }
+
         $query = Usuario::withoutGlobalScope(\App\Scopes\TenantScope::class)->where('id', $id);
         if (!$user->isSuperAdmin()) {
             $query->where(function ($q) use ($user) {
@@ -150,6 +176,7 @@ class UsuarioController extends Controller
             'username' => ['sometimes', 'required', 'string', 'max:50', 'alpha_dash', Rule::unique('usuarios', 'username')->ignore($usuario->id)],
             'pin'      => ['nullable', 'string', 'min:4', 'max:50'],
             'rol'      => ['sometimes', 'required', 'string', Rule::in($allowedRoles)],
+            'permisos' => ['nullable', 'array'],
         ], [
             'username.unique' => 'El nombre de usuario ya está en uso.',
             'rol.in'          => 'No tienes permisos para asignar el rol indicado.',
@@ -170,6 +197,16 @@ class UsuarioController extends Controller
         }
         if (isset($validated['rol'])) {
             $data['rol'] = $validated['rol'];
+        }
+        if (array_key_exists('permisos', $validated) && is_array($validated['permisos'])) {
+            $actuales = $usuario->getPermisosEfectivos();
+            $nuevos = [];
+            foreach (Usuario::ALL_PERMISOS as $permKey) {
+                $nuevos[$permKey] = array_key_exists($permKey, $validated['permisos'])
+                    ? (bool) $validated['permisos'][$permKey]
+                    : ($actuales[$permKey] ?? false);
+            }
+            $data['permisos'] = $nuevos;
         }
         if (!empty($validated['pin'])) {
             $data['pin_hash'] = Hash::make((string)$validated['pin']);
@@ -200,6 +237,10 @@ class UsuarioController extends Controller
     public function delete(Request $request, $id)
     {
         $user = $request->user();
+
+        if (!$user->hasPermiso('usuarios.delete')) {
+            return response()->json(['message' => 'No tienes permiso para eliminar usuarios.'], 403);
+        }
 
         if ((int)$id === (int)$user->id) {
             return response()->json([

@@ -46,8 +46,32 @@ export const AuthProvider = ({ children }) => {
     } : prev);
   };
 
+  const updateUserPermisos = (nuevosPermisos) => {
+    setUser(prev => prev ? {
+      ...prev,
+      permisos: {
+        ...(prev.permisos || {}),
+        ...nuevosPermisos
+      }
+    } : prev);
+  };
+
+  const tienePermiso = (permiso) => {
+    if (!user) return false;
+    if (user.rol === 'super_admin') return true;
+    const p = user.permisos;
+    if (p && typeof p === 'object') {
+      if (permiso in p) return Boolean(p[permiso]);
+      if (permiso === 'editar' || permiso === 'eliminar') {
+        const suffix = permiso === 'editar' ? '.edit' : '.delete';
+        return Object.entries(p).some(([k, v]) => k.endsWith(suffix) && Boolean(v));
+      }
+    }
+    return user.rol === 'admin';
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading, updateUserNegocio }}>
+    <AuthContext.Provider value={{ user, login, logout, loading, updateUserNegocio, updateUserPermisos, tienePermiso }}>
       {children}
     </AuthContext.Provider>
   );

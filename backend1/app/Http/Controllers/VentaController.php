@@ -23,6 +23,10 @@ class VentaController extends Controller
     {
         $user = $request->user();
 
+        if (!$user->hasPermiso('ventas.create')) {
+            return response()->json(['message' => 'No tienes permiso para registrar ventas.'], 403);
+        }
+
         if ($user->isSuperAdmin() || !$user->negocio_id) {
             return response()->json([
                 'message' => 'El Super Administrador no registra ventas en el POS.'
@@ -243,6 +247,9 @@ class VentaController extends Controller
     public function eliminar(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('ventas.delete')) {
+            return response()->json(['message' => 'No tienes permiso para anular o eliminar ventas.'], 403);
+        }
 
         $query = Venta::where('id', $id);
         if (!$user->isSuperAdmin()) {

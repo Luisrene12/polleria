@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { getCategorias, createCategoria, updateCategoria, deleteCategoria } from '../services/categoriaService';
+import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 
 export default function CategoriasAdmin() {
+  const { tienePermiso } = useAuth();
   const [categorias, setCategorias] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -175,26 +177,30 @@ export default function CategoriasAdmin() {
                   </div>
                 </div>
 
-                {/* Contenido Derecho: Botones Píldora EDITAR y BORRAR Más Grandes */}
+                {/* Contenido Derecho: Botones Píldora EDITAR y BORRAR Más Grandes (según permisos) */}
                 <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 relative z-10">
                   
                   {/* Botón EDITAR (Naranja Brillante) */}
-                  <button 
-                    onClick={() => openModal(c)}
-                    className="px-6 sm:px-7 py-2.5 sm:py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full text-xs sm:text-sm font-[950] uppercase tracking-wider shadow-md shadow-orange-500/30 flex items-center gap-2 transition-all cursor-pointer active:scale-95"
-                  >
-                    <span>✏️</span>
-                    <span>EDITAR</span>
-                  </button>
+                  {tienePermiso('categorias.edit') && (
+                    <button 
+                      onClick={() => openModal(c)}
+                      className="px-6 sm:px-7 py-2.5 sm:py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full text-xs sm:text-sm font-[950] uppercase tracking-wider shadow-md shadow-orange-500/30 flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+                    >
+                      <span>✏️</span>
+                      <span>EDITAR</span>
+                    </button>
+                  )}
 
                   {/* Botón BORRAR (Rojo Carmesí) */}
-                  <button 
-                    onClick={() => handleDelete(c.id, c.nombre)}
-                    className="px-6 sm:px-7 py-2.5 sm:py-3 bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 hover:brightness-110 text-white rounded-full text-xs sm:text-sm font-[950] uppercase tracking-wider shadow-md shadow-red-600/30 flex items-center gap-2 transition-all cursor-pointer active:scale-95"
-                  >
-                    <span>🗑️</span>
-                    <span>BORRAR</span>
-                  </button>
+                  {tienePermiso('categorias.delete') && (
+                    <button 
+                      onClick={() => handleDelete(c.id, c.nombre)}
+                      className="px-6 sm:px-7 py-2.5 sm:py-3 bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 hover:brightness-110 text-white rounded-full text-xs sm:text-sm font-[950] uppercase tracking-wider shadow-md shadow-red-600/30 flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+                    >
+                      <span>🗑️</span>
+                      <span>BORRAR</span>
+                    </button>
+                  )}
 
                 </div>
 

@@ -179,6 +179,7 @@ export default function SuperAdminDashboard() {
     rol: 'admin_plataforma',
     negocio_id: '',
     activo: 1,
+    permisos: { editar: true, eliminar: true },
   });
   const [showModalResetPass, setShowModalResetPass] = useState(false);
   const [usuarioParaReset, setUsuarioParaReset] = useState(null);
@@ -740,12 +741,14 @@ export default function SuperAdminDashboard() {
       rol: 'admin_plataforma',
       negocio_id: '',
       activo: 1,
+      permisos: { editar: true, eliminar: true },
     });
     setShowModalUsuario(true);
   };
 
   const handleAbrirEditarUsuario = (u) => {
     setEditandoUsuario(u);
+    const def = u.rol !== 'seller';
     setFormUsuario({
       nombre: u.nombre,
       username: u.username,
@@ -753,6 +756,10 @@ export default function SuperAdminDashboard() {
       rol: u.rol,
       negocio_id: u.negocio_id || '',
       activo: u.activo,
+      permisos: {
+        editar: u.permisos?.editar ?? def,
+        eliminar: u.permisos?.eliminar ?? def,
+      },
     });
     setShowModalUsuario(true);
   };
@@ -767,6 +774,7 @@ export default function SuperAdminDashboard() {
           rol: formUsuario.rol,
           negocio_id: formUsuario.negocio_id || null,
           activo: formUsuario.activo,
+          permisos: formUsuario.permisos,
         };
         const res = await updateUsuario(editandoUsuario.id, payload);
         toast.success(res.message);
@@ -5643,6 +5651,60 @@ export default function SuperAdminDashboard() {
                   </label>
                 </div>
               )}
+
+              {/* Permisos de Acceso Tiqueados (Editar / Eliminar) */}
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black uppercase tracking-wider text-amber-400">
+                    Permisos de Acceso (Tiqueados)
+                  </span>
+                  {formUsuario.rol === 'super_admin' && (
+                    <span className="text-[10px] font-bold text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full">
+                      Control Total
+                    </span>
+                  )}
+                </div>
+
+                <label className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-2.5">
+                    <span>✏️</span>
+                    <div>
+                      <p className="text-xs font-bold text-white">Permitir Editar</p>
+                      <p className="text-[10px] text-slate-400">Muestra los botones de editar registros</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={formUsuario.rol === 'super_admin' ? true : Boolean(formUsuario.permisos?.editar)}
+                    disabled={formUsuario.rol === 'super_admin'}
+                    onChange={(e) => setFormUsuario({
+                      ...formUsuario,
+                      permisos: { ...(formUsuario.permisos || {}), editar: e.target.checked }
+                    })}
+                    className="w-5 h-5 accent-orange-500 rounded cursor-pointer"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-rose-500/40 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-2.5">
+                    <span>🗑️</span>
+                    <div>
+                      <p className="text-xs font-bold text-white">Permitir Eliminar / Anular</p>
+                      <p className="text-[10px] text-slate-400">Muestra los botones de eliminar y anular</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={formUsuario.rol === 'super_admin' ? true : Boolean(formUsuario.permisos?.eliminar)}
+                    disabled={formUsuario.rol === 'super_admin'}
+                    onChange={(e) => setFormUsuario({
+                      ...formUsuario,
+                      permisos: { ...(formUsuario.permisos || {}), eliminar: e.target.checked }
+                    })}
+                    className="w-5 h-5 accent-rose-500 rounded cursor-pointer"
+                  />
+                </label>
+              </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
                 <button

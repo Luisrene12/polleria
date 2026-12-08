@@ -111,6 +111,9 @@ class ProductoController extends Controller
     public function create(Request $request)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('productos.create')) {
+            return response()->json(['message' => 'No tienes permiso para crear productos.'], 403);
+        }
 
         if (!$user->negocio_id && !$user->isSuperAdmin()) {
             return response()->json([
@@ -180,6 +183,9 @@ class ProductoController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('productos.edit')) {
+            return response()->json(['message' => 'No tienes permiso para editar productos.'], 403);
+        }
         $query = Producto::where('id', $id);
         if (!$user->isSuperAdmin()) {
             $query->where('negocio_id', $user->negocio_id);
@@ -251,6 +257,9 @@ class ProductoController extends Controller
     public function delete(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('productos.delete')) {
+            return response()->json(['message' => 'No tienes permiso para eliminar productos.'], 403);
+        }
         $query = Producto::where('id', $id);
         if (!$user->isSuperAdmin()) {
             $query->where('negocio_id', $user->negocio_id);

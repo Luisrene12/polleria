@@ -134,6 +134,7 @@ class AuthController extends Controller
                 'nombre' => $usuario->nombre,
                 'username' => $usuario->username,
                 'rol' => $usuario->rol,
+                'permisos' => $usuario->getPermisosEfectivos(),
                 'negocio_id' => $usuario->negocio_id ?? $negocioActivo?->id,
                 'negocio' => $negocioActivo ? [
                     'id' => $negocioActivo->id,
@@ -238,6 +239,7 @@ class AuthController extends Controller
             'nombre' => $usuario->nombre,
             'username' => $usuario->username,
             'rol' => $usuario->rol,
+            'permisos' => $usuario->getPermisosEfectivos(),
             'negocio_id' => $usuario->negocio_id ?? $negocioActivo?->id,
             'negocio' => $negocioActivo ? [
                 'id' => $negocioActivo->id,

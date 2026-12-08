@@ -1,8 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { getUsuarios, createUsuario, updateUsuario, deleteUsuario } from '../services/usuarioService';
+import { useAuth } from '../context/AuthContext';
+import PermisosGrid from '../components/PermisosGrid';
+import { getDefaultPermisosPorRol, normalizarPermisosUsuario, PERMISOS_CATALOGO } from '../constants/permisos';
 import { toast } from 'react-hot-toast';
 
 export default function UsuariosAdmin() {
+  const { user, tienePermiso, updateUserPermisos } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -15,6 +19,7 @@ export default function UsuariosAdmin() {
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const [rol, setRol] = useState('seller');
+  const [permisosForm, setPermisosForm] = useState(() => getDefaultPermisosPorRol('seller'));
 
   useEffect(() => {
     cargarUsuarios();
@@ -38,12 +43,14 @@ export default function UsuariosAdmin() {
       setUsername(usuario.username || '');
       setPin('');
       setRol(usuario.rol || 'seller');
+      setPermisosForm(normalizarPermisosUsuario(usuario));
     } else {
       setEditingId(null);
       setNombre('');
       setUsername('');
       setPin('');
       setRol('seller');
+      setPermisosForm(getDefaultPermisosPorRol('seller'));
     }
     setShowModal(true);
   };
@@ -59,12 +66,19 @@ export default function UsuariosAdmin() {
       return;
     }
 
-    const payload = { nombre, username, rol };
+    const permisosPayload = rol === 'super_admin'
+      ? getDefaultPermisosPorRol('super_admin')
+      : permisosForm;
+
+    const payload = { nombre, username, rol, permisos: permisosPayload };
     if (pin) payload.pin = pin;
 
     try {
       if (editingId) {
         await updateUsuario(editingId, payload);
+        if (user && Number(editingId) === Number(user.id) && updateUserPermisos) {
+          updateUserPermisos(permisosPayload);
+        }
         toast.success('Usuario actualizado exitosamente');
       } else {
         await createUsuario(payload);
@@ -300,12 +314,27 @@ export default function UsuariosAdmin() {
                       </span>
                     </td>
 
-                    {/* ROL / PERMISO: Cápsula estilizada */}
+                    {/* ROL / PERMISO: Cápsula estilizada + Badges de Permisos */}
                     <td className="py-2.5 px-4">
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${roleBadge.bg} shadow-sm`}>
-                        <span>{roleBadge.icon}</span>
-                        <span>{roleBadge.label}</span>
-                      </span>
+                      <div className="flex flex-col items-start gap-1.5">
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${roleBadge.bg} shadow-sm`}>
+                          <span>{roleBadge.icon}</span>
+                          <span>{roleBadge.label}</span>
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(() => {
+                            const norm = normalizarPermisosUsuario(u);
+                            const count = u.rol === 'super_admin'
+                              ? PERMISOS_CATALOGO.length
+                              : PERMISOS_CATALOGO.filter(p => Boolean(norm[p.key])).length;
+                            return (
+                              <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-zinc-300 text-[10px] font-bold">
+                                🔐 {count}/{PERMISOS_CATALOGO.length} permisos
+                              </span>
+                            );
+                          })()}
+                        </div>
+                      </div>
                     </td>
 
                     {/* PIN ACCESO: Enmascarado seguro */}
@@ -324,33 +353,37 @@ export default function UsuariosAdmin() {
                       </span>
                     </td>
 
-                    {/* ACCIONES: Píldora Naranja EDITAR y Píldora Roja ELIMINAR */}
+                    {/* ACCIONES: Píldora Naranja EDITAR y Píldora Roja ELIMINAR (según permisos) */}
                     <td className="py-2.5 px-4">
                       <div className="flex items-center justify-center gap-2">
                         
                         {/* Editar */}
-                        <button
-                          onClick={() => openModal(u)}
-                          className="px-4 py-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
-                        >
-                          <span>✏️</span>
-                          <span>Editar</span>
-                        </button>
-
-                        {/* Eliminar (protegido si es super_admin) */}
-                        {u.rol === 'super_admin' ? (
-                          <span className="px-3 py-1.5 bg-[#20182c] border border-purple-500/30 text-purple-300 rounded-full text-[11px] font-black uppercase tracking-wider flex items-center gap-1 opacity-80" title="Cuenta maestra no eliminable">
-                            <span>🔒</span>
-                            <span>Protegido</span>
-                          </span>
-                        ) : (
+                        {tienePermiso('usuarios.edit') && (
                           <button
-                            onClick={() => handleDelete(u.id, u.nombre || u.username)}
-                            className="px-3.5 py-1.5 bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
+                            onClick={() => openModal(u)}
+                            className="px-4 py-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
                           >
-                            <span>🗑️</span>
-                            <span>Eliminar</span>
+                            <span>✏️</span>
+                            <span>Editar</span>
                           </button>
+                        )}
+
+                        {/* Eliminar (protegido si es super_admin y oculto si no tiene permiso) */}
+                        {tienePermiso('usuarios.delete') && (
+                          u.rol === 'super_admin' ? (
+                            <span className="px-3 py-1.5 bg-[#20182c] border border-purple-500/30 text-purple-300 rounded-full text-[11px] font-black uppercase tracking-wider flex items-center gap-1 opacity-80" title="Cuenta maestra no eliminable">
+                              <span>🔒</span>
+                              <span>Protegido</span>
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => handleDelete(u.id, u.nombre || u.username)}
+                              className="px-3.5 py-1.5 bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
+                            >
+                              <span>🗑️</span>
+                              <span>Eliminar</span>
+                            </button>
+                          )
                         )}
 
                       </div>
@@ -395,7 +428,7 @@ export default function UsuariosAdmin() {
       {/* MODAL REDONDEADO PARA CREAR / EDITAR USUARIO */}
       {showModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-[#131720] rounded-[32px] shadow-2xl w-full max-w-md p-6 sm:p-8 transform animate-in zoom-in-95 duration-200 border-2 border-orange-500/40 max-h-[90vh] flex flex-col">
+          <div className="bg-[#131720] rounded-[32px] shadow-2xl w-full max-w-2xl p-6 sm:p-8 transform animate-in zoom-in-95 duration-200 border-2 border-orange-500/40 max-h-[90vh] flex flex-col">
             
             {/* Header Modal */}
             <div className="flex justify-between items-center pb-4 border-b border-[#242b3a] shrink-0">
@@ -474,7 +507,13 @@ export default function UsuariosAdmin() {
                 </label>
                 <select
                   value={rol}
-                  onChange={e => setRol(e.target.value)}
+                  onChange={e => {
+                    const nuevoRol = e.target.value;
+                    setRol(nuevoRol);
+                    if (!editingId) {
+                      setPermisosForm(getDefaultPermisosPorRol(nuevoRol));
+                    }
+                  }}
                   className="w-full px-4 py-2.5 bg-[#191e2b] border border-[#2b354a] focus:border-orange-500 rounded-full outline-none font-bold text-xs text-white transition-all shadow-inner cursor-pointer"
                 >
                   <option value="super_admin">Super Administrador (Control Total Global)</option>
@@ -482,6 +521,14 @@ export default function UsuariosAdmin() {
                   <option value="seller">Cajero / POS (Ventas y Cobros)</option>
                 </select>
               </div>
+
+              {/* Permisos Granulares Tiqueados (3 columnas) */}
+              <PermisosGrid
+                permisos={rol === 'super_admin' ? getDefaultPermisosPorRol('super_admin') : permisosForm}
+                onChange={setPermisosForm}
+                disabled={rol === 'super_admin'}
+                accentColor="#f97316"
+              />
 
               {/* Botones de acción Modal */}
               <div className="flex gap-3 pt-3 border-t border-[#242b3a] shrink-0">

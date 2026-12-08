@@ -58,6 +58,11 @@ class ConfiguracionNegocioController extends Controller
     public function update(Request $request)
     {
         $user = $request->user();
+        if ($user && !$user->hasPermiso('ajustes.edit')) {
+            return response()->json([
+                'message' => 'No tienes permiso para editar la configuración del restaurante.'
+            ], 403);
+        }
 
         $negocio = null;
         if ($user && $user->negocio_id) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getProductos, createProducto, updateProducto, deleteProducto } from '../../services/productoService';
 import { getCategorias } from '../../services/categoriaService';
+import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
 
 function getProxiedUrl(url) {
@@ -8,6 +9,7 @@ function getProxiedUrl(url) {
 }
 
 export default function ProductosAdmin() {
+  const { tienePermiso } = useAuth();
   const [productos, setProductos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -508,27 +510,31 @@ export default function ProductosAdmin() {
                       </button>
                     </td>
 
-                    {/* ACCIONES: Píldora Naranja EDITAR y Píldora Roja ELIMINAR */}
+                    {/* ACCIONES: Píldora Naranja EDITAR y Píldora Roja ELIMINAR (según permisos) */}
                     <td className="py-2 px-4">
                       <div className="flex items-center justify-center gap-2">
                         
                         {/* Editar */}
-                        <button
-                          onClick={() => abrirModal(p)}
-                          className="px-4 py-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
-                        >
-                          <span>✏️</span>
-                          <span>Editar</span>
-                        </button>
+                        {tienePermiso('productos.edit') && (
+                          <button
+                            onClick={() => abrirModal(p)}
+                            className="px-4 py-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
+                          >
+                            <span>✏️</span>
+                            <span>Editar</span>
+                          </button>
+                        )}
 
                         {/* Eliminar */}
-                        <button
-                          onClick={() => handleDelete(p.id, p.nombre)}
-                          className="px-3.5 py-1.5 bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
-                        >
-                          <span>🗑️</span>
-                          <span>Eliminar</span>
-                        </button>
+                        {tienePermiso('productos.delete') && (
+                          <button
+                            onClick={() => handleDelete(p.id, p.nombre)}
+                            className="px-3.5 py-1.5 bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 hover:brightness-110 text-white rounded-full text-[11px] font-[950] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
+                          >
+                            <span>🗑️</span>
+                            <span>Eliminar</span>
+                          </button>
+                        )}
 
                       </div>
                     </td>

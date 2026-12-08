@@ -22,6 +22,7 @@ class Usuario extends Authenticatable
         'username',
         'pin_hash',
         'rol',
+        'permisos',
         'activo',
         'ultimo_login',
         'ip_ultimo_login',
@@ -35,6 +36,7 @@ class Usuario extends Authenticatable
 
     protected $casts = [
         'negocio_id' => 'integer',
+        'permisos' => 'array',
         'activo' => 'integer',
         'creado_en' => 'datetime',
     ];
@@ -72,5 +74,85 @@ class Usuario extends Authenticatable
     public function isSeller(): bool
     {
         return $this->rol === 'seller';
+    }
+
+    public const ALL_PERMISOS = [
+        'ventas.view', 'ventas.create', 'ventas.edit', 'ventas.delete',
+        'productos.view', 'productos.create', 'productos.edit', 'productos.delete',
+        'categorias.view', 'categorias.create', 'categorias.edit', 'categorias.delete',
+        'reportes.view',
+        'whatsapp.view', 'whatsapp.edit',
+        'usuarios.view', 'usuarios.create', 'usuarios.edit', 'usuarios.delete',
+        'ajustes.view', 'ajustes.edit',
+    ];
+
+    /**
+     * Retorna los permisos efectivos del usuario de forma granular.
+     */
+    public function getPermisosEfectivos(): array
+    {
+        if ($this->isSuperAdmin()) {
+            return array_fill_keys(self::ALL_PERMISOS, true);
+        }
+
+        $saved = is_array($this->permisos) ? $this->permisos : [];
+        $esAdmin = $this->isAdmin();
+
+        // Compatibilidad con formato previo simple {editar, eliminar}
+        $legacyEdit = array_key_exists('editar', $saved) ? (bool) $saved['editar'] : null;
+        $legacyDelete = array_key_exists('eliminar', $saved) ? (bool) $saved['eliminar'] : null;
+
+        $result = [];
+        foreach (self::ALL_PERMISOS as $perm) {
+            if (array_key_exists($perm, $saved)) {
+                $result[$perm] = (bool) $saved[$perm];
+                continue;
+            }
+
+            // Defaults por rol si aún no tiene el permiso granular guardado
+            if ($esAdmin) {
+                if (str_ends_with($perm, '.edit') && $legacyEdit !== null) {
+                    $result[$perm] = $legacyEdit;
+                } elseif (str_ends_with($perm, '.delete') && $legacyDelete !== null) {
+                    $result[$perm] = $legacyDelete;
+                } else {
+                    $result[$perm] = true;
+                }
+            } else {
+                // Seller / Cajero por defecto solo ve y registra ventas + reportes básicos
+                $result[$perm] = in_array($perm, ['ventas.view', 'ventas.create', 'reportes.view'], true);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Verifica si el usuario tiene un permiso específico (granular o genérico).
+     */
+    public function hasPermiso(string $permiso): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        $efectivos = $this->getPermisosEfectivos();
+
+        if (array_key_exists($permiso, $efectivos)) {
+            return (bool) $efectivos[$permiso];
+        }
+
+        // Soporte si se consulta genéricamente 'editar' o 'eliminar'
+        if ($permiso === 'editar' || $permiso === 'eliminar') {
+            $suffix = $permiso === 'editar' ? '.edit' : '.delete';
+            foreach ($efectivos as $k => $v) {
+                if (str_ends_with($k, $suffix) && $v) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        return false;
     }
 }

@@ -53,6 +53,9 @@ class CategoriaController extends Controller
     public function create(Request $request)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('categorias.create')) {
+            return response()->json(['message' => 'No tienes permiso para crear categorías.'], 403);
+        }
 
         if (!$user->negocio_id && !$user->isSuperAdmin()) {
             return response()->json([
@@ -95,6 +98,9 @@ class CategoriaController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('categorias.edit')) {
+            return response()->json(['message' => 'No tienes permiso para editar categorías.'], 403);
+        }
         $query = Categoria::where('id', $id);
         if (!$user->isSuperAdmin()) {
             $query->where('negocio_id', $user->negocio_id);
@@ -124,6 +130,9 @@ class CategoriaController extends Controller
     public function delete(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->hasPermiso('categorias.delete')) {
+            return response()->json(['message' => 'No tienes permiso para eliminar categorías.'], 403);
+        }
         $query = Categoria::where('id', $id);
         if (!$user->isSuperAdmin()) {
             $query->where('negocio_id', $user->negocio_id);

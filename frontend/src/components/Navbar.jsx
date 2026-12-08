@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { sendLogoutNotification } from '../services/whatsappService';
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, tienePermiso } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -99,79 +99,89 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center space-x-1 overflow-x-auto no-scrollbar px-2">
             
             {/* VENTAS (Píldora Naranja Brillante activa) */}
-            <Link 
-              to="/ventas/nueva" 
-              className={`px-3 xl:px-4 py-2 rounded-full flex items-center gap-1.5 font-black text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-300 shrink-0 ${
-                isActive('/ventas/nueva') 
-                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/40 hover:brightness-110' 
-                  : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29] rounded-xl'
-              }`}
-            >
-              <span className="text-sm xl:text-base leading-none">🛒</span>
-              <span>VENTAS</span>
-            </Link>
+            {tienePermiso('ventas.view') && (
+              <Link 
+                to="/ventas/nueva" 
+                className={`px-3 xl:px-4 py-2 rounded-full flex items-center gap-1.5 font-black text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-300 shrink-0 ${
+                  isActive('/ventas/nueva') 
+                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/40 hover:brightness-110' 
+                    : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29] rounded-xl'
+                }`}
+              >
+                <span className="text-sm xl:text-base leading-none">🛒</span>
+                <span>VENTAS</span>
+              </Link>
+            )}
             
             {user && (
               <>
                 {/* DASHBOARD */}
-                <Link 
-                  to="/reportes/dashboard" 
-                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
-                    isActive('/reportes/dashboard') 
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
-                      : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
-                  }`}
-                >
-                  <span className="text-sm xl:text-base leading-none">🏠</span>
-                  <span>DASHBOARD</span>
-                </Link>
+                {tienePermiso('reportes.view') && (
+                  <Link 
+                    to="/reportes/dashboard" 
+                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                      isActive('/reportes/dashboard') 
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
+                        : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
+                    }`}
+                  >
+                    <span className="text-sm xl:text-base leading-none">🏠</span>
+                    <span>DASHBOARD</span>
+                  </Link>
+                )}
 
                 {/* REPORTES */}
-                <Link 
-                  to="/reportes/ventas" 
-                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
-                    isActive('/reportes/ventas') 
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
-                      : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
-                  }`}
-                >
-                  <span className="text-sm xl:text-base leading-none">📊</span>
-                  <span>REPORTES</span>
-                </Link>
+                {tienePermiso('reportes.view') && (
+                  <Link 
+                    to="/reportes/ventas" 
+                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                      isActive('/reportes/ventas') 
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
+                        : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
+                    }`}
+                  >
+                    <span className="text-sm xl:text-base leading-none">📊</span>
+                    <span>REPORTES</span>
+                  </Link>
+                )}
 
                 {/* CATEGORÍAS (4 Cuadrados Amarillos) */}
-                <Link 
-                  to="/categorias" 
-                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
-                    isActive('/categorias') 
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
-                      : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
-                  }`}
-                >
-                  <span className="grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0">
-                    <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
-                    <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
-                    <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
-                    <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
-                  </span>
-                  <span>CATEGORÍAS</span>
-                </Link>
+                {tienePermiso('categorias.view') && (
+                  <Link 
+                    to="/categorias" 
+                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                      isActive('/categorias') 
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
+                        : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
+                    }`}
+                  >
+                    <span className="grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0">
+                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
+                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
+                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
+                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
+                    </span>
+                    <span>CATEGORÍAS</span>
+                  </Link>
+                )}
 
                 {/* PRODUCTOS */}
-                <Link 
-                  to="/productos" 
-                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
-                    isActive('/productos') 
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
-                      : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
-                  }`}
-                >
-                  <span className="text-sm xl:text-base leading-none text-amber-400">📦</span>
-                  <span>PRODUCTOS</span>
-                </Link>
+                {tienePermiso('productos.view') && (
+                  <Link 
+                    to="/productos" 
+                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                      isActive('/productos') 
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
+                        : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
+                    }`}
+                  >
+                    <span className="text-sm xl:text-base leading-none text-amber-400">📦</span>
+                    <span>PRODUCTOS</span>
+                  </Link>
+                )}
 
-                {/* WHATSAPP (Siempre visible para administradores o con módulo activo) */}
-                {(user?.rol === 'admin' || user?.rol === 'super_admin' || hasModulo('whatsapp_bot')) && (
+                {/* WHATSAPP */}
+                {tienePermiso('whatsapp.view') && (user?.rol === 'admin' || user?.rol === 'super_admin' || hasModulo('whatsapp_bot')) && (
                   <Link 
                     to="/whatsapp" 
                     className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
@@ -189,7 +199,7 @@ export default function Navbar() {
             )}
 
             {/* USUARIOS */}
-            {(user?.rol === 'admin' || user?.rol === 'super_admin') && hasModulo('usuarios_roles') && (
+            {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('usuarios.view') && hasModulo('usuarios_roles') && (
               <Link 
                 to="/usuarios" 
                 className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
@@ -204,7 +214,7 @@ export default function Navbar() {
             )}
 
             {/* CONFIGURACIÓN DEL RESTAURANTE */}
-            {(user?.rol === 'admin' || user?.rol === 'super_admin') && (
+            {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('ajustes.view') && (
               <Link 
                 to="/configuracion" 
                 className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
@@ -290,39 +300,49 @@ export default function Navbar() {
       {isMenuOpen && (
         <div className="lg:hidden bg-[#101318] border-t border-[#212631] animate-in slide-in-from-top duration-300">
            <div className="px-4 py-5 space-y-2.5">
-              <Link onClick={() => setIsMenuOpen(false)} to="/ventas/nueva" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/ventas/nueva') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
-                 <span>🛒</span>
-                 <span>VENTAS</span>
-              </Link>
-              <Link onClick={() => setIsMenuOpen(false)} to="/reportes/dashboard" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/reportes/dashboard') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
-                 <span>🏠</span>
-                 <span>DASHBOARD</span>
-              </Link>
-              <Link onClick={() => setIsMenuOpen(false)} to="/reportes/ventas" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/reportes/ventas') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
-                 <span>📊</span>
-                 <span>REPORTES</span>
-              </Link>
-              <Link onClick={() => setIsMenuOpen(false)} to="/categorias" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/categorias') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
-                 <span>🗂️</span>
-                 <span>CATEGORÍAS</span>
-              </Link>
-              <Link onClick={() => setIsMenuOpen(false)} to="/productos" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/productos') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
-                 <span>📦</span>
-                 <span>PRODUCTOS</span>
-              </Link>
-              {(user?.rol === 'admin' || user?.rol === 'super_admin' || hasModulo('whatsapp_bot')) && (
+              {tienePermiso('ventas.view') && (
+                <Link onClick={() => setIsMenuOpen(false)} to="/ventas/nueva" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/ventas/nueva') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
+                   <span>🛒</span>
+                   <span>VENTAS</span>
+                </Link>
+              )}
+              {tienePermiso('reportes.view') && (
+                <Link onClick={() => setIsMenuOpen(false)} to="/reportes/dashboard" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/reportes/dashboard') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
+                   <span>🏠</span>
+                   <span>DASHBOARD</span>
+                </Link>
+              )}
+              {tienePermiso('reportes.view') && (
+                <Link onClick={() => setIsMenuOpen(false)} to="/reportes/ventas" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/reportes/ventas') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
+                   <span>📊</span>
+                   <span>REPORTES</span>
+                </Link>
+              )}
+              {tienePermiso('categorias.view') && (
+                <Link onClick={() => setIsMenuOpen(false)} to="/categorias" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/categorias') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
+                   <span>🗂️</span>
+                   <span>CATEGORÍAS</span>
+                </Link>
+              )}
+              {tienePermiso('productos.view') && (
+                <Link onClick={() => setIsMenuOpen(false)} to="/productos" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/productos') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
+                   <span>📦</span>
+                   <span>PRODUCTOS</span>
+                </Link>
+              )}
+              {tienePermiso('whatsapp.view') && (user?.rol === 'admin' || user?.rol === 'super_admin' || hasModulo('whatsapp_bot')) && (
                 <Link onClick={() => setIsMenuOpen(false)} to="/whatsapp" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/whatsapp') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
                    <span className="text-emerald-400">💬</span>
                    <span>WHATSAPP</span>
                 </Link>
               )}
-              {(user?.rol === 'admin' || user?.rol === 'super_admin') && hasModulo('usuarios_roles') && (
+              {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('usuarios.view') && hasModulo('usuarios_roles') && (
                 <Link onClick={() => setIsMenuOpen(false)} to="/usuarios" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/usuarios') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
                    <span>👥</span>
                    <span>USUARIOS</span>
                 </Link>
               )}
-              {(user?.rol === 'admin' || user?.rol === 'super_admin') && (
+              {(user?.rol === 'admin' || user?.rol === 'super_admin') && tienePermiso('ajustes.view') && (
                 <Link onClick={() => setIsMenuOpen(false)} to="/configuracion" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/configuracion') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
                    <span>⚙️</span>
                    <span>CONFIGURACIÓN</span>

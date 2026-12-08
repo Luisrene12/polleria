@@ -1604,7 +1604,12 @@ class SuperAdminController extends Controller
             });
         }
 
-        return response()->json($query->get());
+        $usuarios = $query->get()->map(function ($u) {
+            $u->permisos = $u->getPermisosEfectivos();
+            return $u;
+        });
+
+        return response()->json($usuarios);
     }
 
     public function createUsuario(Request $request)
@@ -1615,10 +1620,22 @@ class SuperAdminController extends Controller
             'password'   => 'required|string|min:4',
             'rol'        => 'required|in:super_admin,admin_plataforma,finanzas,soporte,auditor,admin,seller',
             'negocio_id' => 'nullable|exists:negocios,id',
+            'permisos'   => 'nullable|array',
         ]);
 
         $rolesSaaS = ['super_admin', 'admin_plataforma', 'finanzas', 'soporte', 'auditor'];
         $esSaaS = in_array($request->input('rol'), $rolesSaaS);
+        $permisosInput = is_array($request->input('permisos')) ? $request->input('permisos') : [];
+        $permisos = [];
+        foreach (Usuario::ALL_PERMISOS as $permKey) {
+            if (array_key_exists($permKey, $permisosInput)) {
+                $permisos[$permKey] = (bool) $permisosInput[$permKey];
+            } else {
+                $permisos[$permKey] = $request->input('rol') !== 'seller'
+                    ? true
+                    : in_array($permKey, ['ventas.view', 'ventas.create', 'reportes.view'], true);
+            }
+        }
 
         $usuario = Usuario::create([
             'negocio_id' => $esSaaS ? null : $request->input('negocio_id'),
@@ -1626,6 +1643,7 @@ class SuperAdminController extends Controller
             'username'   => $request->input('username'),
             'pin_hash'   => Hash::make($request->input('password')),
             'rol'        => $request->input('rol'),
+            'permisos'   => $permisos,
             'activo'     => 1,
             'creado_en'  => now(),
         ]);
@@ -1656,6 +1674,7 @@ class SuperAdminController extends Controller
             'rol'        => 'required|in:super_admin,admin_plataforma,finanzas,soporte,auditor,admin,seller',
             'negocio_id' => 'nullable|exists:negocios,id',
             'activo'     => 'nullable|boolean',
+            'permisos'   => 'nullable|array',
         ]);
 
         // Protección especial: el super_admin #1 nunca puede perder su rol principal
@@ -1680,6 +1699,17 @@ class SuperAdminController extends Controller
         $usuario->negocio_id = $esSaaS ? null : $request->input('negocio_id');
         if ($request->has('activo') && $usuario->id !== 1) {
             $usuario->activo = $request->input('activo') ? 1 : 0;
+        }
+        if ($request->has('permisos') && is_array($request->input('permisos'))) {
+            $actuales = $usuario->getPermisosEfectivos();
+            $p = $request->input('permisos');
+            $nuevos = [];
+            foreach (Usuario::ALL_PERMISOS as $permKey) {
+                $nuevos[$permKey] = array_key_exists($permKey, $p)
+                    ? (bool) $p[$permKey]
+                    : ($actuales[$permKey] ?? false);
+            }
+            $usuario->permisos = $nuevos;
         }
         $usuario->save();
 
@@ -1801,7 +1831,12 @@ class SuperAdminController extends Controller
             });
         }
 
-        return response()->json($query->get());
+        $usuarios = $query->get()->map(function ($u) {
+            $u->permisos = $u->getPermisosEfectivos();
+            return $u;
+        });
+
+        return response()->json($usuarios);
     }
 
     public function createTicket(Request $request)

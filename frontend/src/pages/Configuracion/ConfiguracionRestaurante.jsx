@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { getConfiguracionRestaurante, updateConfiguracionRestaurante } from '../../services/configuracionNegocioService';
+import { getUsuarios, updateUsuario } from '../../services/usuarioService';
+import PermisosGrid from '../../components/PermisosGrid';
+import { normalizarPermisosUsuario, PERMISOS_CATALOGO } from '../../constants/permisos';
 import { toast } from 'react-hot-toast';
 
 // Paleta ampliada de colores temáticos con degradados coordinados para máxima estética
@@ -80,12 +83,17 @@ const PRESET_COLORS = [
 ];
 
 export default function ConfiguracionRestaurante() {
-  const { user, updateUserNegocio } = useAuth();
+  const { user, updateUserNegocio, updateUserPermisos } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [guardando, setGuardando] = useState(false);
-  const [activeTab, setActiveTab] = useState('general'); // 'general' | 'marca' | 'tickets'
+  const [activeTab, setActiveTab] = useState('general'); // 'general' | 'marca' | 'tickets' | 'permisos'
   const [guardadoExitoso, setGuardadoExitoso] = useState(false);
+  const [usuariosPermisos, setUsuariosPermisos] = useState([]);
+  const [cargandoUsuarios, setCargandoUsuarios] = useState(false);
+  const [usuarioEditandoPermisos, setUsuarioEditandoPermisos] = useState(null);
+  const [permisosDraft, setPermisosDraft] = useState({});
+  const [guardandoPermisos, setGuardandoPermisos] = useState(false);
 
   const [formData, setFormData] = useState({
     nombre_comercial: '',
@@ -101,7 +109,47 @@ export default function ConfiguracionRestaurante() {
 
   useEffect(() => {
     cargarConfiguracion();
+    cargarUsuariosPermisos();
   }, []);
+
+  const cargarUsuariosPermisos = async () => {
+    setCargandoUsuarios(true);
+    try {
+      const data = await getUsuarios();
+      setUsuariosPermisos(Array.isArray(data) ? data : []);
+    } catch {
+      // Silenciar si el rol no tiene acceso
+    } finally {
+      setCargandoUsuarios(false);
+    }
+  };
+
+  const abrirModalPermisos = (u) => {
+    setUsuarioEditandoPermisos(u);
+    setPermisosDraft(normalizarPermisosUsuario(u));
+  };
+
+  const handleGuardarPermisosModal = async (e) => {
+    if (e) e.preventDefault();
+    if (!usuarioEditandoPermisos) return;
+
+    setGuardandoPermisos(true);
+    try {
+      await updateUsuario(usuarioEditandoPermisos.id, { permisos: permisosDraft });
+      setUsuariosPermisos(prev => prev.map(item =>
+        item.id === usuarioEditandoPermisos.id ? { ...item, permisos: permisosDraft } : item
+      ));
+      if (user && Number(usuarioEditandoPermisos.id) === Number(user.id) && updateUserPermisos) {
+        updateUserPermisos(permisosDraft);
+      }
+      toast.success(`Permisos de ${usuarioEditandoPermisos.nombre || usuarioEditandoPermisos.username} guardados`);
+      setUsuarioEditandoPermisos(null);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'No tienes permiso para modificar accesos');
+    } finally {
+      setGuardandoPermisos(false);
+    }
+  };
 
   const cargarConfiguracion = async () => {
     setLoading(true);
@@ -330,6 +378,19 @@ export default function ConfiguracionRestaurante() {
             >
               <span>🧾</span>
               <span>Tickets & Comandas</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('permisos')}
+              className={`px-4 sm:px-5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'permisos'
+                  ? 'bg-white text-black shadow-lg shadow-white/10'
+                  : 'bg-[#181c25] text-zinc-400 hover:text-white hover:bg-[#1e232f] border border-[#272d3b]'
+              }`}
+            >
+              <span>🔐</span>
+              <span>Permisos & Accesos</span>
             </button>
 
           </div>
@@ -674,6 +735,91 @@ export default function ConfiguracionRestaurante() {
               </div>
             )}
 
+            {/* TAB 4: PERMISOS & ACCESOS TIQUEADOS */}
+            {activeTab === 'permisos' && (
+              <div className="bg-[#11141c] border border-[#212631] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6 animate-in fade-in duration-300">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1d222d]">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-inner"
+                      style={{ backgroundColor: `${formData.color_tema}20`, color: formData.color_tema }}
+                    >
+                      🔐
+                    </div>
+                    <div>
+                      <h2 className="text-base font-[900] text-white">Control de Permisos (Tiqueados)</h2>
+                      <p className="text-xs text-zinc-400">
+                        Tiquea qué usuarios pueden ver los botones de Editar y Eliminar. Si no tiene permiso, no aparecerá nada.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {cargandoUsuarios ? (
+                  <div className="py-10 text-center text-xs font-bold text-zinc-400 uppercase tracking-widest">
+                    Cargando personal del restaurante...
+                  </div>
+                ) : usuariosPermisos.length === 0 ? (
+                  <div className="py-10 text-center text-xs font-bold text-zinc-500 uppercase tracking-widest">
+                    No hay usuarios registrados
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {usuariosPermisos.map((u) => {
+                      const norm = normalizarPermisosUsuario(u);
+                      const countActivos = u.rol === 'super_admin'
+                        ? PERMISOS_CATALOGO.length
+                        : PERMISOS_CATALOGO.filter(p => Boolean(norm[p.key])).length;
+
+                      return (
+                        <div
+                          key={u.id}
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#171b23] border border-[#252b39] hover:border-white/20 transition-all"
+                        >
+                          <div className="flex items-center gap-3.5">
+                            <div
+                              className="w-11 h-11 rounded-2xl flex items-center justify-center text-base font-black text-white shadow-md shrink-0"
+                              style={{ backgroundColor: `${formData.color_tema}30`, border: `1px solid ${formData.color_tema}50` }}
+                            >
+                              {(u.nombre || u.username || 'U').charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="text-sm font-black text-white">{u.nombre || u.username}</p>
+                                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                  u.rol === 'super_admin'
+                                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                                    : u.rol === 'admin'
+                                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                }`}>
+                                  {u.rol === 'super_admin' ? 'Super Admin' : u.rol === 'admin' ? 'Admin' : 'Cajero'}
+                                </span>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-zinc-300 border border-white/10">
+                                  {countActivos} / {PERMISOS_CATALOGO.length} permisos
+                                </span>
+                              </div>
+                              <p className="text-xs font-mono text-zinc-400">@{u.username}</p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => abrirModalPermisos(u)}
+                            className="px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:brightness-110 active:scale-95 shrink-0"
+                            style={{ backgroundColor: formData.color_tema }}
+                          >
+                            <span>🔐</span>
+                            <span>{u.rol === 'super_admin' ? 'Ver Permisos' : 'Configurar Permisos'}</span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* BOTÓN FLOTANTE INFERIOR */}
             <div className="flex items-center justify-between p-4 rounded-3xl bg-[#141822]/90 border border-[#232938] backdrop-blur-xl shadow-xl">
               <div className="text-xs text-zinc-400 font-medium pl-2">
@@ -886,6 +1032,72 @@ export default function ConfiguracionRestaurante() {
         </div>
 
       </div>
+
+      {/* MODAL: PERMISOS DEL USUARIO (ESTILO 3 COLUMNAS) */}
+      {usuarioEditandoPermisos && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-[#11141c] border border-[#2a303f] rounded-3xl shadow-2xl w-full max-w-3xl p-6 sm:p-7 max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center pb-4 border-b border-[#212631] shrink-0">
+              <div>
+                <h3 className="text-lg sm:text-xl font-[950] text-white tracking-tight">
+                  Permisos del Usuario: {usuarioEditandoPermisos.nombre || usuarioEditandoPermisos.username}
+                </h3>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  @{usuarioEditandoPermisos.username} • Rol: {usuarioEditandoPermisos.rol}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUsuarioEditandoPermisos(null)}
+                className="w-8 h-8 rounded-full bg-[#1a1f2b] hover:bg-rose-500 text-zinc-400 hover:text-white flex items-center justify-center text-xs font-black transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleGuardarPermisosModal} className="space-y-4 pt-5 overflow-y-auto flex-1 pr-1">
+              <div>
+                <label className="text-xs font-black text-zinc-300 uppercase tracking-wider mb-1.5 block">
+                  Usuario / Rol
+                </label>
+                <input
+                  type="text"
+                  readOnly
+                  value={`${usuarioEditandoPermisos.nombre || usuarioEditandoPermisos.username} (${usuarioEditandoPermisos.rol})`}
+                  className="w-full px-4 py-2.5 bg-[#171b23] border border-[#2a303f] rounded-xl text-sm font-bold text-zinc-200 outline-none"
+                />
+              </div>
+
+              <PermisosGrid
+                permisos={permisosDraft}
+                onChange={setPermisosDraft}
+                disabled={usuarioEditandoPermisos.rol === 'super_admin'}
+                accentColor={formData.color_tema}
+              />
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#212631] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setUsuarioEditandoPermisos(null)}
+                  className="px-5 py-2.5 rounded-xl bg-[#181c25] hover:bg-[#222836] border border-[#2b3242] text-zinc-300 font-bold text-xs cursor-pointer transition-colors"
+                >
+                  Cancelar
+                </button>
+                {usuarioEditandoPermisos.rol !== 'super_admin' && (
+                  <button
+                    type="submit"
+                    disabled={guardandoPermisos}
+                    style={{ backgroundColor: formData.color_tema }}
+                    className="px-6 py-2.5 rounded-xl text-white font-black text-xs uppercase tracking-wider shadow-lg hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    {guardandoPermisos ? 'Guardando...' : 'Guardar Permisos'}
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

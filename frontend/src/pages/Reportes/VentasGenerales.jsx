@@ -14,7 +14,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 export default function VentasGenerales() {
-    const { user } = useAuth();
+    const { user, tienePermiso } = useAuth();
     const esAdmin = user?.rol === 'admin' || user?.rol === 'super_admin';
 
     // Tabs activas: 'generales' | 'productos' | 'cajeros'
@@ -774,23 +774,23 @@ export default function VentasGenerales() {
                                                         <span>🧾</span>
                                                         <span>Detalles</span>
                                                     </button>
-                                                    {esAdmin && (
-                                                        <>
-                                                            <button
-                                                                onClick={() => handleEditar(v)}
-                                                                className="px-2 py-1 bg-zinc-800 hover:bg-orange-500 text-zinc-300 hover:text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer"
-                                                                title="Editar cliente"
-                                                            >
-                                                                ✏️
-                                                            </button>
-                                                            <button
-                                                                onClick={() => handleEliminar(v.nota)}
-                                                                className="px-2 py-1 bg-rose-500/20 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer"
-                                                                title="Eliminar venta y devolver stock"
-                                                            >
-                                                                🗑️
-                                                            </button>
-                                                        </>
+                                                    {esAdmin && tienePermiso('ventas.edit') && (
+                                                        <button
+                                                            onClick={() => handleEditar(v)}
+                                                            className="px-2 py-1 bg-zinc-800 hover:bg-orange-500 text-zinc-300 hover:text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer"
+                                                            title="Editar cliente"
+                                                        >
+                                                            ✏️
+                                                        </button>
+                                                    )}
+                                                    {esAdmin && tienePermiso('ventas.delete') && (
+                                                        <button
+                                                            onClick={() => handleEliminar(v.nota)}
+                                                            className="px-2 py-1 bg-rose-500/20 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-[10px] font-bold transition-all cursor-pointer"
+                                                            title="Eliminar venta y devolver stock"
+                                                        >
+                                                            🗑️
+                                                        </button>
                                                     )}
                                                 </div>
                                             </td>
