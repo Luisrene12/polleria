@@ -1112,6 +1112,14 @@ export default function SuperAdminDashboard() {
             >
               🔄
             </button>
+
+            <button
+              onClick={handleCerrarSesion}
+              className="px-4 py-2.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 hover:border-rose-500 font-black text-xs uppercase tracking-wider rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+              title="Cerrar Sesión"
+            >
+              <span>🚪</span> Cerrar Sesión
+            </button>
           </div>
         </header>
 

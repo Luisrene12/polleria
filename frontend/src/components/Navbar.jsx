@@ -42,7 +42,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-[#101318]/95 backdrop-blur-xl border-b border-[#212631] sticky top-0 z-[100] shadow-2xl relative overflow-hidden">
+    <nav className="bg-[#101318]/95 backdrop-blur-xl border-b border-[#212631] sticky top-0 z-[100] shadow-2xl relative">
       
       {/* Decoración curva naranja detrás del logo en la esquina superior izquierda */}
       <div className="absolute top-0 left-0 w-80 h-full pointer-events-none -z-0 overflow-hidden">
@@ -62,17 +62,17 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-20">
           
           {/* LEFT: Logo El Pollón + Botón Menú Hamburguesa */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center space-x-3.5 cursor-pointer select-none group" onClick={() => navigate('/')}>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center space-x-3 cursor-pointer select-none group" onClick={() => navigate('/')}>
                {/* Emblema circular del pollito */}
-               <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-orange-500 via-amber-500 to-yellow-400 p-[2px] shadow-lg shadow-orange-500/30 group-hover:scale-105 transition-transform duration-300">
-                  <div className="w-full h-full rounded-full bg-[#14171d] flex items-center justify-center text-3xl">
+               <div className="w-11 h-11 xl:w-12 xl:h-12 rounded-full bg-gradient-to-tr from-orange-500 via-amber-500 to-yellow-400 p-[2px] shadow-lg shadow-orange-500/30 group-hover:scale-105 transition-transform duration-300 shrink-0">
+                  <div className="w-full h-full rounded-full bg-[#14171d] flex items-center justify-center text-2xl xl:text-3xl">
                      🐔
                   </div>
                </div>
                
                <div className="flex flex-col">
-                  <h1 className="text-xl font-[900] tracking-tight text-white leading-none truncate max-w-[200px] sm:max-w-[320px]">
+                  <h1 className="text-base xl:text-xl font-[900] tracking-tight text-white leading-none truncate max-w-[140px] sm:max-w-[190px] xl:max-w-[260px]">
                     {user?.negocio?.nombre || user?.negocio?.nombre_comercial || 'El Pollón'}
                   </h1>
                   <div className="flex items-center gap-1.5 mt-1">
@@ -86,7 +86,7 @@ export default function Navbar() {
             {/* Botón de Menú Hamburguesa idéntico al de la imagen */}
             <button 
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="w-10 h-10 rounded-2xl bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] flex items-center justify-center text-white transition-all shadow-md cursor-pointer ml-1"
+              className="w-9 h-9 xl:w-10 xl:h-10 rounded-2xl bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] flex items-center justify-center text-white transition-all shadow-md cursor-pointer ml-1 shrink-0"
               title="Menú lateral"
             >
               <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -96,18 +96,18 @@ export default function Navbar() {
           </div>
 
           {/* CENTER: Desktop Menu Items con Píldoras */}
-          <div className="hidden lg:flex items-center space-x-1.5">
+          <div className="hidden lg:flex items-center space-x-1 overflow-x-auto no-scrollbar px-2">
             
             {/* VENTAS (Píldora Naranja Brillante activa) */}
             <Link 
               to="/ventas/nueva" 
-              className={`px-5 py-2.5 rounded-full flex items-center gap-2 font-black text-xs uppercase tracking-wider transition-all duration-300 ${
+              className={`px-3 xl:px-4 py-2 rounded-full flex items-center gap-1.5 font-black text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-300 shrink-0 ${
                 isActive('/ventas/nueva') 
-                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/40 hover:brightness-110 scale-105' 
+                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/40 hover:brightness-110' 
                   : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29] rounded-xl'
               }`}
             >
-              <span className="text-base leading-none">🛒</span>
+              <span className="text-sm xl:text-base leading-none">🛒</span>
               <span>VENTAS</span>
             </Link>
             
@@ -116,33 +116,33 @@ export default function Navbar() {
                 {/* DASHBOARD */}
                 <Link 
                   to="/reportes/dashboard" 
-                  className={`px-4 py-2 rounded-xl flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider transition-all duration-200 ${
+                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
                     isActive('/reportes/dashboard') 
                       ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                       : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                   }`}
                 >
-                  <span className="text-base leading-none">🏠</span>
+                  <span className="text-sm xl:text-base leading-none">🏠</span>
                   <span>DASHBOARD</span>
                 </Link>
 
                 {/* REPORTES */}
                 <Link 
                   to="/reportes/ventas" 
-                  className={`px-4 py-2 rounded-xl flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider transition-all duration-200 ${
+                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
                     isActive('/reportes/ventas') 
                       ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                       : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                   }`}
                 >
-                  <span className="text-base leading-none">📊</span>
+                  <span className="text-sm xl:text-base leading-none">📊</span>
                   <span>REPORTES</span>
                 </Link>
 
                 {/* CATEGORÍAS (4 Cuadrados Amarillos) */}
                 <Link 
                   to="/categorias" 
-                  className={`px-4 py-2 rounded-xl flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider transition-all duration-200 ${
+                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
                     isActive('/categorias') 
                       ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                       : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
@@ -160,13 +160,13 @@ export default function Navbar() {
                 {/* PRODUCTOS */}
                 <Link 
                   to="/productos" 
-                  className={`px-4 py-2 rounded-xl flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider transition-all duration-200 ${
+                  className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
                     isActive('/productos') 
                       ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                       : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                   }`}
                 >
-                  <span className="text-base leading-none text-amber-400">📦</span>
+                  <span className="text-sm xl:text-base leading-none text-amber-400">📦</span>
                   <span>PRODUCTOS</span>
                 </Link>
 
@@ -174,13 +174,13 @@ export default function Navbar() {
                 {(user?.rol === 'admin' || user?.rol === 'super_admin' || hasModulo('whatsapp_bot')) && (
                   <Link 
                     to="/whatsapp" 
-                    className={`px-4 py-2 rounded-xl flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider transition-all duration-200 ${
+                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
                       isActive('/whatsapp') 
                         ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                         : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                     }`}
                   >
-                    <span className="text-base leading-none text-emerald-400">💬</span>
+                    <span className="text-sm xl:text-base leading-none text-emerald-400">💬</span>
                     <span>WHATSAPP</span>
                   </Link>
                 )}
@@ -192,13 +192,13 @@ export default function Navbar() {
             {(user?.rol === 'admin' || user?.rol === 'super_admin') && hasModulo('usuarios_roles') && (
               <Link 
                 to="/usuarios" 
-                className={`px-4 py-2 rounded-xl flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider transition-all duration-200 ${
+                className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
                   isActive('/usuarios') 
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                     : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                 }`}
               >
-                <span className="text-base leading-none">👥</span>
+                <span className="text-sm xl:text-base leading-none">👥</span>
                 <span>USUARIOS</span>
               </Link>
             )}
@@ -207,23 +207,23 @@ export default function Navbar() {
             {(user?.rol === 'admin' || user?.rol === 'super_admin') && (
               <Link 
                 to="/configuracion" 
-                className={`px-4 py-2 rounded-xl flex items-center gap-2 font-extrabold text-xs uppercase tracking-wider transition-all duration-200 ${
+                className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
                   isActive('/configuracion') 
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                     : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                 }`}
               >
-                <span className="text-base leading-none">⚙️</span>
+                <span className="text-sm xl:text-base leading-none">⚙️</span>
                 <span>AJUSTES</span>
               </Link>
             )}
           </div>
 
           {/* RIGHT: Clock & User Dropdown */}
-          <div className="flex items-center space-x-3.5">
+          <div className="flex items-center space-x-2 xl:space-x-3 shrink-0">
              
              {/* Box de Hora y Fecha digital idéntico al diseño */}
-             <div className="hidden sm:flex flex-col items-center justify-center bg-[#171b23] border border-[#272d3b] rounded-2xl px-4 py-1.5 shadow-inner">
+             <div className="hidden 2xl:flex flex-col items-center justify-center bg-[#171b23] border border-[#272d3b] rounded-2xl px-3.5 py-1.5 shadow-inner">
                <span className="text-xs font-mono font-black text-white tracking-wider">
                  {currentTime.time}
                </span>
@@ -236,16 +236,16 @@ export default function Navbar() {
              <div className="relative">
                <button
                  onClick={() => setUserDropdown(!userDropdown)}
-                 className="flex items-center gap-2 bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] rounded-full px-4 py-2 text-xs font-bold text-white transition-all shadow-md cursor-pointer"
+                 className="flex items-center gap-1.5 bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] rounded-full px-3 py-2 text-xs font-bold text-white transition-all shadow-md cursor-pointer"
                >
                  <span className="text-amber-400 text-sm">👤</span>
-                 <span className="font-extrabold">{user?.nombre || user?.username || 'Administrador'}</span>
-                 <span className="text-zinc-400 text-[10px] ml-1">▼</span>
+                 <span className="font-extrabold max-w-[100px] truncate">{user?.nombre || user?.username || 'Administrador'}</span>
+                 <span className="text-zinc-400 text-[10px] ml-0.5">▼</span>
                </button>
 
                {/* Dropdown Menu */}
                {userDropdown && (
-                 <div className="absolute right-0 mt-2 w-48 bg-[#171b23] border border-[#272d3b] rounded-2xl shadow-2xl py-2 z-50 animate-in fade-in duration-200">
+                 <div className="absolute right-0 mt-2 w-48 bg-[#171b23] border border-[#272d3b] rounded-2xl shadow-2xl py-2 z-[120] animate-in fade-in duration-200">
                    <div className="px-4 py-2 border-b border-zinc-800">
                      <p className="text-[10px] text-orange-400 font-black uppercase tracking-widest">{user?.rol || 'Personal'}</p>
                      <p className="text-xs font-bold text-white truncate">{user?.nombre || user?.username}</p>
@@ -264,7 +264,7 @@ export default function Navbar() {
              {/* Botón Cerrar Sesión Directo al lado de Administrador */}
              <button
                onClick={handleLogout}
-               className="flex items-center gap-1.5 bg-gradient-to-r from-red-600/20 to-rose-600/10 hover:from-red-600 hover:to-rose-600 border border-red-500/30 hover:border-red-500 rounded-full px-3.5 py-2 text-xs font-black text-rose-300 hover:text-white transition-all shadow-md cursor-pointer active:scale-95 group"
+               className="flex items-center gap-1.5 bg-gradient-to-r from-red-600/20 to-rose-600/10 hover:from-red-600 hover:to-rose-600 border border-red-500/30 hover:border-red-500 rounded-full px-3.5 py-2 text-xs font-black text-rose-300 hover:text-white transition-all shadow-md cursor-pointer active:scale-95 group shrink-0"
                title="Cerrar Sesión"
              >
                <span className="text-xs group-hover:scale-110 transition-transform">🚪</span>
@@ -328,6 +328,13 @@ export default function Navbar() {
                    <span>CONFIGURACIÓN</span>
                 </Link>
               )}
+              <button
+                onClick={() => { setIsMenuOpen(false); handleLogout(); }}
+                className="w-full flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider text-rose-400 bg-rose-500/10 hover:bg-rose-600 hover:text-white transition-all cursor-pointer"
+              >
+                <span>🚪</span>
+                <span>CERRAR SESIÓN</span>
+              </button>
            </div>
         </div>
       )}
