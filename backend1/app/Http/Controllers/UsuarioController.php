@@ -108,6 +108,23 @@ class UsuarioController extends Controller
         }
 
         $targetNegocioId = $user->negocio_id;
+
+        // Validar límite de usuarios del plan contratado
+        if ($targetNegocioId && !$user->isSuperAdmin()) {
+            $negocio = \App\Models\Negocio::with('suscripcionActiva.plan')->find($targetNegocioId);
+            $plan = $negocio?->suscripcionActiva?->plan;
+            if ($plan && $plan->limite_usuarios > 0) {
+                $usuariosActuales = Usuario::withoutGlobalScope(\App\Scopes\TenantScope::class)
+                    ->where('negocio_id', $targetNegocioId)
+                    ->where('activo', 1)
+                    ->count();
+                if ($usuariosActuales >= $plan->limite_usuarios) {
+                    return response()->json([
+                        'message' => "Límite alcanzado: Tu {$plan->nombre} permite máximo {$plan->limite_usuarios} usuarios activos."
+                    ], 403);
+                }
+            }
+        }
         $permisosInput = is_array($validated['permisos'] ?? null) ? $validated['permisos'] : [];
         $permisos = [];
         foreach (Usuario::ALL_PERMISOS as $permKey) {

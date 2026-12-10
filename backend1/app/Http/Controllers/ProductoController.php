@@ -121,6 +121,22 @@ class ProductoController extends Controller
             ], 400);
         }
 
+        // Validar límite de productos del plan contratado
+        if ($user->negocio_id && !$user->isSuperAdmin()) {
+            $negocio = \App\Models\Negocio::with('suscripcionActiva.plan')->find($user->negocio_id);
+            $plan = $negocio?->suscripcionActiva?->plan;
+            if ($plan && $plan->limite_productos > 0) {
+                $productosActuales = Producto::where('negocio_id', $user->negocio_id)
+                    ->where('activo', 1)
+                    ->count();
+                if ($productosActuales >= $plan->limite_productos) {
+                    return response()->json([
+                        'message' => "Límite alcanzado: Tu {$plan->nombre} permite máximo {$plan->limite_productos} productos activos."
+                    ], 403);
+                }
+            }
+        }
+
         $validated = $request->validate([
             'nombre'       => ['required', 'string', 'max:150'],
             'codigo'       => ['nullable', 'string', 'max:50'],
