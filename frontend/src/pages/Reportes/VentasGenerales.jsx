@@ -35,6 +35,10 @@ export default function VentasGenerales() {
         hoy: 0, 
         totalEfectivo: 0, 
         totalQR: 0, 
+        totalIngresosCaja: 0,
+        totalEgresosCaja: 0,
+        efectivoNetoCaja: 0,
+        movimientosCaja: [],
         ventasTotales: 0, 
         historial: [] 
     });
@@ -71,10 +75,17 @@ export default function VentasGenerales() {
             ]);
 
             if (dashboardRes) {
+                const ef = Number(dashboardRes.totalEfectivo) || 0;
+                const ing = Number(dashboardRes.totalIngresosCaja) || 0;
+                const egr = Number(dashboardRes.totalEgresosCaja) || 0;
                 setStats({
                     hoy: Number(dashboardRes.hoy) || 0,
-                    totalEfectivo: Number(dashboardRes.totalEfectivo) || 0,
+                    totalEfectivo: ef,
                     totalQR: Number(dashboardRes.totalQR) || 0,
+                    totalIngresosCaja: ing,
+                    totalEgresosCaja: egr,
+                    efectivoNetoCaja: dashboardRes.efectivoNetoCaja !== undefined ? Number(dashboardRes.efectivoNetoCaja) : (ef + ing - egr),
+                    movimientosCaja: Array.isArray(dashboardRes.movimientosCaja) ? dashboardRes.movimientosCaja : [],
                     ventasTotales: Number(dashboardRes.ventasTotales) || 0,
                     historial: Array.isArray(dashboardRes.historial) ? dashboardRes.historial : []
                 });
@@ -302,8 +313,12 @@ export default function VentasGenerales() {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10);
         doc.text(`Total Ventas: Bs. ${Number(stats.hoy || 0).toFixed(2)}`, 14, 60);
-        doc.text(`Total Efectivo: Bs. ${Number(stats.totalEfectivo || 0).toFixed(2)}`, 14, 66);
+        doc.text(`Total Efectivo (Ventas): Bs. ${Number(stats.totalEfectivo || 0).toFixed(2)}`, 14, 66);
         doc.text(`Total QR: Bs. ${Number(stats.totalQR || 0).toFixed(2)}`, 14, 72);
+        doc.text(`(+) Ingresos Extra Caja: Bs. ${Number(stats.totalIngresosCaja || 0).toFixed(2)}`, 110, 60);
+        doc.text(`(-) Retiros / Gastos Caja: Bs. ${Number(stats.totalEgresosCaja || 0).toFixed(2)}`, 110, 66);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Efectivo Neto en Caja: Bs. ${Number(stats.efectivoNetoCaja || 0).toFixed(2)}`, 110, 72);
 
         // 4. Detalle de Ventas
         doc.setFont('helvetica', 'bold');
@@ -350,6 +365,52 @@ export default function VentasGenerales() {
                 5: { cellWidth: 20, halign: 'right' }
             }
         });
+
+        // 6. Movimientos de Caja (Ingresos / Retiros) en el PDF
+        if (Array.isArray(stats.movimientosCaja) && stats.movimientosCaja.length > 0) {
+            const afterVentasY = (doc.lastAutoTable?.finalY || 120) + 10;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.text('MOVIMIENTOS DE CAJA (INGRESOS / RETIROS)', 14, afterVentasY);
+
+            const filasMov = stats.movimientosCaja.map(m => [
+                extraerHora(m.fecha),
+                m.tipo === 'ingreso' ? 'INGRESO (+)' : 'RETIRO (-)',
+                m.motivo || '—',
+                m.usuario || 'Usuario',
+                `${m.tipo === 'ingreso' ? '+' : '-'} Bs. ${Number(m.monto || 0).toFixed(2)}`
+            ]);
+
+            autoTable(doc, {
+                startY: afterVentasY + 4,
+                head: [['Hora', 'Tipo', 'Motivo / Descripci\u00F3n', 'Usuario', 'Monto']],
+                body: filasMov,
+                theme: 'plain',
+                headStyles: {
+                    fillColor: [243, 244, 246],
+                    textColor: [0, 0, 0],
+                    fontStyle: 'bold',
+                    fontSize: 9,
+                    lineColor: [229, 231, 235],
+                    lineWidth: { top: 0.4, bottom: 0.4 },
+                    cellPadding: 2.5
+                },
+                bodyStyles: {
+                    textColor: [0, 0, 0],
+                    fontSize: 9,
+                    lineColor: [229, 231, 235],
+                    lineWidth: { bottom: 0.3 },
+                    cellPadding: 2.5
+                },
+                columnStyles: {
+                    0: { cellWidth: 22 },
+                    1: { cellWidth: 28 },
+                    2: { cellWidth: 74 },
+                    3: { cellWidth: 35 },
+                    4: { cellWidth: 28, halign: 'right' }
+                }
+            });
+        }
 
         return doc;
     };
@@ -681,11 +742,36 @@ export default function VentasGenerales() {
                 </div>
             </div>
 
+            {/* Resumen de Movimientos de Caja (Ingresos / Retiros / Efectivo Neto) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 no-print">
+                <div className="bg-[#12151b] backdrop-blur-xl p-4 rounded-2xl border border-emerald-500/20 shadow-lg flex items-center justify-between">
+                    <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">➕ Ingresos Extra Caja</p>
+                        <h3 className="text-xl font-[950] text-emerald-400">+ Bs. {stats.totalIngresosCaja.toFixed(2)}</h3>
+                    </div>
+                    <span className="text-2xl opacity-70">📥</span>
+                </div>
+                <div className="bg-[#12151b] backdrop-blur-xl p-4 rounded-2xl border border-rose-500/20 shadow-lg flex items-center justify-between">
+                    <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">➖ Retiros / Gastos Caja</p>
+                        <h3 className="text-xl font-[950] text-rose-400">- Bs. {stats.totalEgresosCaja.toFixed(2)}</h3>
+                    </div>
+                    <span className="text-2xl opacity-70">📤</span>
+                </div>
+                <div className="bg-[#12151b] backdrop-blur-xl p-4 rounded-2xl border border-amber-500/30 shadow-lg flex items-center justify-between">
+                    <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-1">💵 Efectivo Neto en Caja</p>
+                        <h3 className="text-xl font-[950] text-amber-400">Bs. {stats.efectivoNetoCaja.toFixed(2)}</h3>
+                    </div>
+                    <span className="text-2xl opacity-80">💰</span>
+                </div>
+            </div>
+
             {/* Pestañas de Navegación de Reportes */}
-            <div className="flex border-b border-[#212631] gap-2 no-print">
+            <div className="flex border-b border-[#212631] gap-2 no-print overflow-x-auto no-scrollbar">
                 <button
                     onClick={() => setActiveTab('generales')}
-                    className={`pb-3 px-4 font-black text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                    className={`pb-3 px-4 font-black text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                         activeTab === 'generales' 
                             ? 'border-orange-500 text-white' 
                             : 'border-transparent text-zinc-400 hover:text-white'
@@ -693,6 +779,18 @@ export default function VentasGenerales() {
                 >
                     <span>📑</span>
                     <span>Ventas Generales ({stats.historial.length})</span>
+                </button>
+
+                <button
+                    onClick={() => setActiveTab('movimientos')}
+                    className={`pb-3 px-4 font-black text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+                        activeTab === 'movimientos' 
+                            ? 'border-orange-500 text-white' 
+                            : 'border-transparent text-zinc-400 hover:text-white'
+                    }`}
+                >
+                    <span>💵</span>
+                    <span>Movimientos de Caja ({stats.movimientosCaja.length})</span>
                 </button>
 
                 <button
@@ -854,6 +952,64 @@ export default function VentasGenerales() {
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+            )}
+
+            {/* TAB MOVIMIENTOS DE CAJA (INGRESOS / RETIROS) */}
+            {activeTab === 'movimientos' && (
+                <div className="bg-[#12151b] backdrop-blur-xl rounded-2xl border border-[#212631] overflow-hidden shadow-2xl no-print">
+                    <div className="p-4 border-b border-[#212631] flex justify-between items-center">
+                        <div>
+                            <h3 className="text-sm font-black text-white uppercase tracking-wider">Movimientos de Caja (Ingresos / Retiros)</h3>
+                            <p className="text-xs text-zinc-400">Detalle de entradas de cambio y gastos menores del período seleccionado</p>
+                        </div>
+                        <span className="text-xs font-bold text-zinc-400">{stats.movimientosCaja.length} registros</span>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-[#101318] border-b border-[#212631] text-[10px] font-black uppercase tracking-widest text-zinc-400">
+                                    <th className="p-3.5">Hora / Fecha</th>
+                                    <th className="p-3.5">Tipo</th>
+                                    <th className="p-3.5">Motivo / Descripción</th>
+                                    <th className="p-3.5">Usuario</th>
+                                    <th className="p-3.5">Comprobante</th>
+                                    <th className="p-3.5 text-right">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#212631] text-xs">
+                                {stats.movimientosCaja.map((m) => (
+                                    <tr key={m.id} className="hover:bg-white/[0.02] transition-colors">
+                                        <td className="p-3.5 text-zinc-300 font-mono whitespace-nowrap">
+                                            {m.fecha ? new Date(m.fecha).toLocaleString('es-BO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
+                                        </td>
+                                        <td className="p-3.5">
+                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
+                                                m.tipo === 'ingreso'
+                                                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                                    : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                                            }`}>
+                                                {m.tipo === 'ingreso' ? '➕ Ingreso' : '➖ Retiro'}
+                                            </span>
+                                        </td>
+                                        <td className="p-3.5 font-bold text-white">{m.motivo}</td>
+                                        <td className="p-3.5 text-zinc-300">{m.usuario || 'Usuario'}</td>
+                                        <td className="p-3.5 text-zinc-400 font-mono">{m.comprobante_nro || '—'}</td>
+                                        <td className={`p-3.5 text-right font-black whitespace-nowrap ${m.tipo === 'ingreso' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                            {m.tipo === 'ingreso' ? '+' : '-'} Bs. {Number(m.monto || 0).toFixed(2)}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {stats.movimientosCaja.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="p-12 text-center text-zinc-500 italic">
+                                            No hay ingresos ni retiros de caja registrados en este período
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             )}

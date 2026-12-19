@@ -336,20 +336,61 @@ class ReporteController extends Controller
         }, $historialRows);
 
         $totalHoy = (float)($summary[0]->total_hoy ?? 0);
+        $totalEfectivo = (float)($summary[0]->total_efectivo ?? 0);
         $ventasTotales = (int)($summary[0]->ventas_totales ?? 0);
         $ticketPromedio = $ventasTotales > 0 ? round($totalHoy / $ventasTotales, 2) : 0;
 
+        // Movimientos de caja (ingresos extra y retiros/gastos) en el mismo rango y negocio
+        if ($fechaInicio && $fechaFin) {
+            $movFilter = "m.negocio_id = ? AND m.fecha >= ? AND m.fecha <= ?";
+            $movParams = [$negocioId, $fechaInicio, "{$fechaFin} 23:59:59"];
+        } else {
+            $movFilter = "m.negocio_id = ? AND m.fecha >= CURDATE() AND m.fecha < DATE_ADD(CURDATE(), INTERVAL 1 DAY)";
+            $movParams = [$negocioId];
+        }
+        if ($filtrarU && $uid) {
+            $movFilter .= " AND m.usuario_id = ?";
+            $movParams[] = $uid;
+        }
+
+        $movimientosCaja = DB::select("
+            SELECT m.id, m.tipo, m.monto, m.motivo, m.comprobante_nro, m.fecha,
+                   u.nombre AS usuario
+            FROM caja_movimientos m
+            LEFT JOIN usuarios u ON m.usuario_id = u.id
+            WHERE {$movFilter}
+            ORDER BY m.fecha DESC
+            LIMIT 200
+        ", $movParams);
+
+        $totalIngresosCaja = 0.0;
+        $totalEgresosCaja = 0.0;
+        foreach ($movimientosCaja as $mov) {
+            if ($mov->tipo === 'ingreso') {
+                $totalIngresosCaja += (float) $mov->monto;
+            } else {
+                $totalEgresosCaja += (float) $mov->monto;
+            }
+        }
+        $totalIngresosCaja = round($totalIngresosCaja, 2);
+        $totalEgresosCaja = round($totalEgresosCaja, 2);
+        $efectivoNetoCaja = round($totalEfectivo + $totalIngresosCaja - $totalEgresosCaja, 2);
+
         return response()->json([
-            'hoy'            => $totalHoy,
-            'totalEfectivo'  => (float)($summary[0]->total_efectivo ?? 0),
-            'totalQR'        => (float)($summary[0]->total_qr ?? 0),
-            'ventasTotales'  => $ventasTotales,
-            'ticketPromedio' => $ticketPromedio,
-            'tendencia'      => $tendencia,
-            'metodosDetalle' => $metodosDetalle,
-            'topProductos'   => $topProductos,
-            'topCajeros'     => $topCajeros,
-            'historial'      => $historialFinal,
+            'hoy'               => $totalHoy,
+            'totalEfectivo'     => $totalEfectivo,
+            'totalQR'           => (float)($summary[0]->total_qr ?? 0),
+            'totalIngresosCaja' => $totalIngresosCaja,
+            'totalEgresosCaja'  => $totalEgresosCaja,
+            'efectivoNetoCaja'  => $efectivoNetoCaja,
+            'movimientosCaja'   => $movimientosCaja,
+            'ventasTotales'     => $ventasTotales,
+            'ticketPromedio'    => $ticketPromedio,
+            'tendencia'         => $tendencia,
+            'metodosDetalle'    => $metodosDetalle,
+            'topProductos'      => $topProductos,
+            'topCajeros'        => $topCajeros,
+            'historial'         => $historialFinal,
         ]);
     }
 

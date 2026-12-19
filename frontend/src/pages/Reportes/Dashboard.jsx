@@ -19,6 +19,10 @@ export default function Dashboard() {
     hoy: 0,
     totalEfectivo: 0,
     totalQR: 0,
+    totalIngresosCaja: 0,
+    totalEgresosCaja: 0,
+    efectivoNetoCaja: 0,
+    movimientosCaja: [],
     ventasTotales: 0,
     ticketPromedio: 0,
     tendencia: [],
@@ -35,10 +39,17 @@ export default function Dashboard() {
     try {
       const data = await getDashboardData();
       if (data) {
+        const ef = Number(data.totalEfectivo) || 0;
+        const ing = Number(data.totalIngresosCaja) || 0;
+        const egr = Number(data.totalEgresosCaja) || 0;
         setStats({
           hoy: Number(data.hoy) || 0,
-          totalEfectivo: Number(data.totalEfectivo) || 0,
+          totalEfectivo: ef,
           totalQR: Number(data.totalQR) || 0,
+          totalIngresosCaja: ing,
+          totalEgresosCaja: egr,
+          efectivoNetoCaja: data.efectivoNetoCaja !== undefined ? Number(data.efectivoNetoCaja) : (ef + ing - egr),
+          movimientosCaja: Array.isArray(data.movimientosCaja) ? data.movimientosCaja : [],
           ventasTotales: Number(data.ventasTotales) || 0,
           ticketPromedio: Number(data.ticketPromedio) || (data.ventasTotales > 0 ? Number(data.hoy) / Number(data.ventasTotales) : 0),
           tendencia: Array.isArray(data.tendencia) ? data.tendencia : [],
@@ -475,6 +486,59 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+      </div>
+
+      {/* 5. RESUMEN DE MOVIMIENTOS DE CAJA (INGRESOS Y RETIROS) */}
+      <div className="rounded-3xl bg-[#11141c] border border-white/10 p-5 sm:p-6 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-[900] text-white uppercase tracking-wider flex items-center gap-2">
+              <span>💵</span> Movimientos de Caja Hoy (Ingresos / Retiros)
+            </h3>
+            <p className="text-xs text-zinc-400">Separados de las ventas para que el efectivo cuadre exacto</p>
+          </div>
+          <Link to="/caja" className="text-xs font-bold text-orange-400 hover:text-orange-300">
+            Ir a Caja →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="p-3.5 rounded-2xl bg-[#171b23] border border-emerald-500/20 flex items-center justify-between">
+            <span className="text-xs font-bold text-zinc-300">➕ Ingresos Extra</span>
+            <span className="text-base font-[950] text-emerald-400">+ Bs. {stats.totalIngresosCaja.toFixed(2)}</span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#171b23] border border-rose-500/20 flex items-center justify-between">
+            <span className="text-xs font-bold text-zinc-300">➖ Retiros / Gastos</span>
+            <span className="text-base font-[950] text-rose-400">- Bs. {stats.totalEgresosCaja.toFixed(2)}</span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#171b23] border border-amber-500/30 flex items-center justify-between">
+            <span className="text-xs font-bold text-zinc-300">💰 Efectivo Neto</span>
+            <span className="text-base font-[950] text-amber-400">Bs. {stats.efectivoNetoCaja.toFixed(2)}</span>
+          </div>
+        </div>
+
+        {stats.movimientosCaja.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+            {stats.movimientosCaja.slice(0, 6).map((m) => (
+              <div
+                key={m.id}
+                className="flex items-center justify-between p-3 rounded-2xl bg-[#171b23] border border-white/5 text-xs"
+              >
+                <div className="min-w-0 pr-2">
+                  <p className="font-bold text-white truncate">
+                    {m.tipo === 'ingreso' ? '➕' : '➖'} {m.motivo}
+                  </p>
+                  <p className="text-[10px] text-zinc-400">
+                    {m.usuario || 'Usuario'} • {m.fecha ? new Date(m.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                  </p>
+                </div>
+                <span className={`font-black shrink-0 ${m.tipo === 'ingreso' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  {m.tipo === 'ingreso' ? '+' : '-'} Bs. {Number(m.monto || 0).toFixed(2)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
     </div>
