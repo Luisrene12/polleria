@@ -78,6 +78,7 @@ class Usuario extends Authenticatable
 
     public const ALL_PERMISOS = [
         'ventas.view', 'ventas.create', 'ventas.edit', 'ventas.delete',
+        'caja.view', 'caja.movimiento',
         'productos.view', 'productos.create', 'productos.edit', 'productos.delete',
         'categorias.view', 'categorias.create', 'categorias.edit', 'categorias.delete',
         'reportes.view',
@@ -119,8 +120,8 @@ class Usuario extends Authenticatable
                     $result[$perm] = true;
                 }
             } else {
-                // Seller / Cajero por defecto solo ve y registra ventas + reportes básicos
-                $result[$perm] = in_array($perm, ['ventas.view', 'ventas.create', 'reportes.view'], true);
+                // Seller / Cajero por defecto solo ve y registra ventas + caja + reportes básicos
+                $result[$perm] = in_array($perm, ['ventas.view', 'ventas.create', 'caja.view', 'caja.movimiento', 'reportes.view'], true);
             }
         }
 

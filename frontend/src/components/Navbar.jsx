@@ -112,6 +112,21 @@ export default function Navbar() {
                 <span>VENTAS</span>
               </Link>
             )}
+
+            {/* CAJA (Movimientos y Arqueo) */}
+            {tienePermiso('caja.view') && (
+              <Link 
+                to="/caja" 
+                className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                  isActive('/caja') 
+                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
+                    : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
+                }`}
+              >
+                <span className="text-sm xl:text-base leading-none">💵</span>
+                <span>CAJA</span>
+              </Link>
+            )}
             
             {user && (
               <>
@@ -304,6 +319,12 @@ export default function Navbar() {
                 <Link onClick={() => setIsMenuOpen(false)} to="/ventas/nueva" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/ventas/nueva') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
                    <span>🛒</span>
                    <span>VENTAS</span>
+                </Link>
+              )}
+              {tienePermiso('caja.view') && (
+                <Link onClick={() => setIsMenuOpen(false)} to="/caja" className={`flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider ${isActive('/caja') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' : 'text-zinc-300 hover:bg-[#1a1f29]'}`}>
+                   <span>💵</span>
+                   <span>CAJA</span>
                 </Link>
               )}
               {tienePermiso('reportes.view') && (

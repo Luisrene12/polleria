@@ -5,6 +5,9 @@ export const PERMISOS_CATALOGO = [
   { key: 'ventas.edit',     label: 'ventas.edit',     desc: 'Editar Ventas' },
   { key: 'ventas.delete',   label: 'ventas.delete',   desc: 'Eliminar / Anular Ventas' },
 
+  { key: 'caja.view',       label: 'caja.view',       desc: 'Ver Caja y Arqueo' },
+  { key: 'caja.movimiento', label: 'caja.movimiento', desc: 'Meter / Sacar Dinero' },
+
   { key: 'productos.view',   label: 'productos.view',   desc: 'Ver Productos' },
   { key: 'productos.create', label: 'productos.create', desc: 'Crear Productos' },
   { key: 'productos.edit',   label: 'productos.edit',   desc: 'Editar Productos' },
@@ -33,7 +36,7 @@ export const getDefaultPermisosPorRol = (rol) => {
   const isSeller = rol === 'seller';
   for (const p of PERMISOS_CATALOGO) {
     result[p.key] = isSeller
-      ? ['ventas.view', 'ventas.create', 'reportes.view'].includes(p.key)
+      ? ['ventas.view', 'ventas.create', 'caja.view', 'caja.movimiento', 'reportes.view'].includes(p.key)
       : true;
   }
   return result;

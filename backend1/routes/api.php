@@ -167,10 +167,11 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
         Route::get('/ultimas', [VentaController::class, 'getUltimasVentas']);
     });
 
-    // 5. Caja (Apertura y Cierre)
+    // 5. Caja (Apertura, Movimientos y Cierre)
     Route::prefix('caja')->group(function () {
         Route::get('/estado', [CajaController::class, 'getEstado']);
         Route::post('/abrir', [CajaController::class, 'abrir']);
+        Route::post('/movimiento', [CajaController::class, 'registrarMovimiento']);
         Route::post('/cerrar', [CajaController::class, 'cerrar']);
     });
 
