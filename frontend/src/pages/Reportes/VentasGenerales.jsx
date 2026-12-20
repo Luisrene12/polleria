@@ -7,7 +7,8 @@ import {
     formatWhatsAppNumber, 
     uploadPDFReport, 
     shareOrOpenWhatsApp,
-    sendPDFReportBot
+    sendPDFReportBot,
+    sendBackupWhatsAppBot
 } from '../../services/whatsappService';
 import { toast } from 'react-hot-toast';
 import jsPDF from 'jspdf';
@@ -29,6 +30,10 @@ export default function VentasGenerales() {
     // Filtros locales para la tabla de ventas generales
     const [searchTerm, setSearchTerm] = useState('');
     const [metodoFilter, setMetodoFilter] = useState('todos');
+
+    // Filtros locales para la pestaña de Movimientos de Caja
+    const [movSearch, setMovSearch] = useState('');
+    const [movTipoFilter, setMovTipoFilter] = useState('todos');
 
     // Datos generales
     const [stats, setStats] = useState({ 
@@ -207,6 +212,26 @@ export default function VentasGenerales() {
             toast.error(error.response?.data?.message || 'Error al actualizar venta');
         } finally {
             setGuardandoEdicion(false);
+        }
+    };
+
+    const [enviandoBackup, setEnviandoBackup] = useState(false);
+
+    const handleEnviarBackupWhatsApp = async () => {
+        if (enviandoBackup) return;
+        setEnviandoBackup(true);
+        const toastId = toast.loading('Generando y enviando backup a WhatsApp...');
+        try {
+            const res = await sendBackupWhatsAppBot();
+            if (res.data?.success) {
+                toast.success(res.data.message || 'Backup enviado a WhatsApp', { id: toastId });
+            } else {
+                toast.error(res.data?.message || 'No se pudo enviar el backup', { id: toastId });
+            }
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Error al enviar backup por WhatsApp. Verifica el QR.', { id: toastId });
+        } finally {
+            setEnviandoBackup(false);
         }
     };
 
@@ -617,6 +642,16 @@ export default function VentasGenerales() {
                     </button>
 
                     <button
+                        onClick={handleEnviarBackupWhatsApp}
+                        disabled={enviandoBackup}
+                        className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-indigo-950/40 border border-indigo-400/30 active:scale-95 disabled:opacity-50"
+                        title="Genera un respaldo completo (.json) de ventas, productos, categorías y movimientos de caja y lo envía a WhatsApp"
+                    >
+                        <span className="text-base">💾</span>
+                        <span>{enviandoBackup ? 'Enviando Backup...' : 'Backup a WhatsApp'}</span>
+                    </button>
+
+                    <button
                         onClick={handleDescargarPDF}
                         className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-orange-950/40 border border-orange-400/30 active:scale-95"
                         title="Descargar reporte oficial en formato PDF"
@@ -956,63 +991,185 @@ export default function VentasGenerales() {
                 </div>
             )}
 
-            {/* TAB MOVIMIENTOS DE CAJA (INGRESOS / RETIROS) */}
-            {activeTab === 'movimientos' && (
-                <div className="bg-[#12151b] backdrop-blur-xl rounded-2xl border border-[#212631] overflow-hidden shadow-2xl no-print">
-                    <div className="p-4 border-b border-[#212631] flex justify-between items-center">
-                        <div>
-                            <h3 className="text-sm font-black text-white uppercase tracking-wider">Movimientos de Caja (Ingresos / Retiros)</h3>
-                            <p className="text-xs text-zinc-400">Detalle de entradas de cambio y gastos menores del período seleccionado</p>
+            {/* TAB MOVIMIENTOS DE CAJA — TABLA LIMPIA Y EJECUTIVA */}
+            {activeTab === 'movimientos' && (() => {
+                const allMovs = Array.isArray(stats.movimientosCaja) ? stats.movimientosCaja : [];
+                const term = movSearch.trim().toLowerCase();
+                const movsFiltrados = allMovs.filter(m => {
+                    const matchTipo = movTipoFilter === 'todos' ? true : m.tipo === movTipoFilter;
+                    const matchText = !term
+                        || (m.motivo || '').toLowerCase().includes(term)
+                        || (m.usuario || '').toLowerCase().includes(term)
+                        || (m.comprobante_nro || '').toLowerCase().includes(term);
+                    return matchTipo && matchText;
+                });
+
+                const cantIng = allMovs.filter(m => m.tipo === 'ingreso').length;
+                const cantEgr = allMovs.filter(m => m.tipo === 'egreso').length;
+                const subIng = movsFiltrados.filter(m => m.tipo === 'ingreso').reduce((acc, m) => acc + Number(m.monto || 0), 0);
+                const subEgr = movsFiltrados.filter(m => m.tipo === 'egreso').reduce((acc, m) => acc + Number(m.monto || 0), 0);
+                const subNeto = subIng - subEgr;
+
+                const exportarMovsCSV = () => {
+                    let csv = 'ID;Fecha y Hora;Tipo;Motivo;Responsable;Comprobante;Monto (Bs.)\n';
+                    movsFiltrados.forEach(m => {
+                        const fechaStr = m.fecha ? new Date(m.fecha).toLocaleString('es-BO') : '';
+                        const tipoStr = m.tipo === 'ingreso' ? 'INGRESO' : 'RETIRO';
+                        const montoStr = `${m.tipo === 'ingreso' ? '+' : '-'}${Number(m.monto || 0).toFixed(2)}`;
+                        csv += `${m.id};"${fechaStr}";"${tipoStr}";"${(m.motivo || '').replace(/"/g, '""')}";"${m.usuario || 'Usuario'}";"${m.comprobante_nro || ''}";"${montoStr}"\n`;
+                    });
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `movimientos_caja_${fechaInicio || 'hoy'}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast.success('CSV de movimientos descargado');
+                };
+
+                return (
+                    <div className="bg-[#12151b] rounded-2xl border border-[#212631] overflow-hidden shadow-xl no-print">
+                        {/* Barra superior: Título + Filtros + Exportar */}
+                        <div className="p-4 border-b border-[#212631] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div>
+                                <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                                    <span>Movimientos de Caja</span>
+                                    <span className="text-[10px] font-bold text-zinc-400 bg-[#181c26] border border-[#272d3b] px-2 py-0.5 rounded-md">
+                                        {movsFiltrados.length}
+                                    </span>
+                                </h3>
+                                <p className="text-xs text-zinc-400 mt-0.5">
+                                    Entradas de cambio y retiros/gastos registrados en el período
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <div className="relative w-full sm:w-64">
+                                    <span className="absolute left-3 top-2 text-zinc-500 text-xs">🔍</span>
+                                    <input
+                                        type="text"
+                                        placeholder="Buscar motivo, usuario..."
+                                        value={movSearch}
+                                        onChange={(e) => setMovSearch(e.target.value)}
+                                        className="w-full pl-8 pr-3 py-1.5 bg-[#0e1117] border border-[#272d3b] rounded-lg text-xs text-white placeholder-zinc-500 outline-none focus:border-orange-500"
+                                    />
+                                </div>
+
+                                <div className="flex items-center bg-[#0e1117] border border-[#272d3b] rounded-lg p-0.5">
+                                    {[
+                                        { id: 'todos', label: `Todos (${allMovs.length})` },
+                                        { id: 'ingreso', label: `Ingresos (${cantIng})` },
+                                        { id: 'egreso', label: `Retiros (${cantEgr})` },
+                                    ].map(f => (
+                                        <button
+                                            key={f.id}
+                                            type="button"
+                                            onClick={() => setMovTipoFilter(f.id)}
+                                            className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                                                movTipoFilter === f.id
+                                                    ? 'bg-[#212631] text-white'
+                                                    : 'text-zinc-400 hover:text-zinc-200'
+                                            }`}
+                                        >
+                                            {f.label}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={exportarMovsCSV}
+                                    disabled={movsFiltrados.length === 0}
+                                    className="px-3 py-1.5 rounded-lg bg-[#181c26] hover:bg-[#222836] border border-[#272d3b] text-zinc-300 hover:text-white text-[10px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 transition-colors"
+                                >
+                                    Exportar CSV
+                                </button>
+                            </div>
                         </div>
-                        <span className="text-xs font-bold text-zinc-400">{stats.movimientosCaja.length} registros</span>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-[#101318] border-b border-[#212631] text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                                    <th className="p-3.5">Hora / Fecha</th>
-                                    <th className="p-3.5">Tipo</th>
-                                    <th className="p-3.5">Motivo / Descripción</th>
-                                    <th className="p-3.5">Usuario</th>
-                                    <th className="p-3.5">Comprobante</th>
-                                    <th className="p-3.5 text-right">Monto</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#212631] text-xs">
-                                {stats.movimientosCaja.map((m) => (
-                                    <tr key={m.id} className="hover:bg-white/[0.02] transition-colors">
-                                        <td className="p-3.5 text-zinc-300 font-mono whitespace-nowrap">
-                                            {m.fecha ? new Date(m.fecha).toLocaleString('es-BO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
-                                        </td>
-                                        <td className="p-3.5">
-                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
-                                                m.tipo === 'ingreso'
-                                                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                                                    : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-                                            }`}>
-                                                {m.tipo === 'ingreso' ? '➕ Ingreso' : '➖ Retiro'}
-                                            </span>
-                                        </td>
-                                        <td className="p-3.5 font-bold text-white">{m.motivo}</td>
-                                        <td className="p-3.5 text-zinc-300">{m.usuario || 'Usuario'}</td>
-                                        <td className="p-3.5 text-zinc-400 font-mono">{m.comprobante_nro || '—'}</td>
-                                        <td className={`p-3.5 text-right font-black whitespace-nowrap ${m.tipo === 'ingreso' ? 'text-emerald-400' : 'text-rose-400'}`}>
-                                            {m.tipo === 'ingreso' ? '+' : '-'} Bs. {Number(m.monto || 0).toFixed(2)}
-                                        </td>
+
+                        {/* Tabla Ejecutiva Compacta */}
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-[#0e1117] border-b border-[#212631] text-[10px] font-black uppercase tracking-widest text-zinc-400">
+                                        <th className="py-3 px-4 w-16">#</th>
+                                        <th className="py-3 px-4 whitespace-nowrap">Fecha / Hora</th>
+                                        <th className="py-3 px-4 whitespace-nowrap">Tipo</th>
+                                        <th className="py-3 px-4">Motivo / Descripción</th>
+                                        <th className="py-3 px-4 whitespace-nowrap">Responsable</th>
+                                        <th className="py-3 px-4 whitespace-nowrap">Comprobante</th>
+                                        <th className="py-3 px-4 text-right whitespace-nowrap">Monto</th>
                                     </tr>
-                                ))}
-                                {stats.movimientosCaja.length === 0 && (
-                                    <tr>
-                                        <td colSpan={6} className="p-12 text-center text-zinc-500 italic">
-                                            No hay ingresos ni retiros de caja registrados en este período
-                                        </td>
-                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#1b202b] text-xs">
+                                    {movsFiltrados.map((m) => {
+                                        const esIngreso = m.tipo === 'ingreso';
+                                        const fechaObj = m.fecha ? new Date(m.fecha) : null;
+                                        const fechaStr = fechaObj
+                                            ? fechaObj.toLocaleString('es-BO', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
+                                            : '—';
+                                        const inicial = (m.usuario || 'U').charAt(0).toUpperCase();
+
+                                        return (
+                                            <tr key={m.id} className="hover:bg-white/[0.025] transition-colors">
+                                                <td className="py-3 px-4 font-mono text-zinc-500">#{m.id}</td>
+                                                <td className="py-3 px-4 font-mono text-zinc-300 whitespace-nowrap">{fechaStr}</td>
+                                                <td className="py-3 px-4 whitespace-nowrap">
+                                                    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${esIngreso ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                        <span className={`w-1.5 h-1.5 rounded-full ${esIngreso ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                                                        {esIngreso ? 'Ingreso' : 'Retiro'}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-4 font-semibold text-white">{m.motivo || '—'}</td>
+                                                <td className="py-3 px-4 whitespace-nowrap">
+                                                    <span className="inline-flex items-center gap-2 text-zinc-300">
+                                                        <span className="w-5 h-5 rounded-full bg-[#1e2430] border border-[#2d3546] text-[10px] font-bold text-zinc-300 flex items-center justify-center">
+                                                            {inicial}
+                                                        </span>
+                                                        {m.usuario || 'Usuario'}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-4 font-mono text-zinc-400 whitespace-nowrap">
+                                                    {m.comprobante_nro || '—'}
+                                                </td>
+                                                <td className={`py-3 px-4 text-right font-mono font-bold whitespace-nowrap ${esIngreso ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                    {esIngreso ? '+' : '-'} Bs. {Number(m.monto || 0).toFixed(2)}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                    {movsFiltrados.length === 0 && (
+                                        <tr>
+                                            <td colSpan={7} className="py-12 text-center text-zinc-500 text-xs">
+                                                No se encontraron movimientos de caja para este período.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                                {movsFiltrados.length > 0 && (
+                                    <tfoot>
+                                        <tr className="bg-[#0e1117] border-t border-[#212631] text-xs font-mono">
+                                            <td colSpan={4} className="py-3 px-4 font-sans text-zinc-400 font-semibold">
+                                                Totales del período ({movsFiltrados.length} {movsFiltrados.length === 1 ? 'movimiento' : 'movimientos'})
+                                            </td>
+                                            <td className="py-3 px-4 text-right text-emerald-400 font-bold whitespace-nowrap">
+                                                + Bs. {subIng.toFixed(2)}
+                                            </td>
+                                            <td className="py-3 px-4 text-right text-rose-400 font-bold whitespace-nowrap">
+                                                - Bs. {subEgr.toFixed(2)}
+                                            </td>
+                                            <td className={`py-3 px-4 text-right font-black whitespace-nowrap ${subNeto >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                                                {subNeto >= 0 ? '+' : '-'} Bs. {Math.abs(subNeto).toFixed(2)}
+                                            </td>
+                                        </tr>
+                                    </tfoot>
                                 )}
-                            </tbody>
-                        </table>
+                            </table>
+                        </div>
                     </div>
-                </div>
-            )}
+                );
+            })()}
 
             {/* TAB 2: VENTAS POR PRODUCTO */}
             {activeTab === 'productos' && (

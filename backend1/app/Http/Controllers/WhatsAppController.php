@@ -201,24 +201,90 @@ class WhatsAppController extends Controller
     public function sendBackup(Request $request)
     {
         $user = $request->user();
-        $negocioId = $user->negocio_id;
+        $negocioId = $user ? ($user->negocio_id ?? 1) : 1;
 
-        $ventasCount = Venta::where('negocio_id', $negocioId)->count();
-        $detallesCount = VentaDetalle::whereHas('venta', function ($q) use ($negocioId) {
-            $q->where('negocio_id', $negocioId);
-        })->count();
-        $productosCount = Producto::where('negocio_id', $negocioId)->count();
+        $ventas = DB::select('SELECT * FROM ventas WHERE negocio_id = ? ORDER BY id DESC', [$negocioId]);
+        $detalles = DB::select('SELECT vd.* FROM ventas_detalle vd INNER JOIN ventas v ON vd.venta_id = v.id WHERE v.negocio_id = ? ORDER BY vd.id DESC', [$negocioId]);
+        $productos = DB::select('SELECT * FROM productos WHERE negocio_id = ? ORDER BY id ASC', [$negocioId]);
+        $categorias = DB::select('SELECT * FROM categorias WHERE negocio_id = ? ORDER BY id ASC', [$negocioId]);
+        $cierresCaja = DB::select('SELECT * FROM cierres_caja WHERE negocio_id = ? ORDER BY id DESC', [$negocioId]);
+        $movimientosCaja = DB::select('SELECT * FROM caja_movimientos WHERE negocio_id = ? ORDER BY id DESC', [$negocioId]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Backup procesado exitosamente',
-            'data'    => [
-                'fecha'           => now(),
-                'ventas_count'    => $ventasCount,
-                'detalles_count'  => $detallesCount,
-                'productos_count' => $productosCount,
-            ]
-        ]);
+        $negocio = DB::table('negocios')->where('id', $negocioId)->first();
+        $nombreNegocio = $negocio->nombre_comercial ?? 'Polleria';
+        $slugNegocio = preg_replace('/[^a-zA-Z0-9_-]/', '_', $negocio->slug ?? 'polleria');
+
+        $backupPayload = [
+            'restaurante'      => $nombreNegocio,
+            'fecha_backup'     => now()->toIso8601String(),
+            'generado_por'     => $user->nombre ?? $user->username ?? 'Admin',
+            'resumen'          => [
+                'ventas'           => count($ventas),
+                'detalles'         => count($detalles),
+                'productos'        => count($productos),
+                'categorias'       => count($categorias),
+                'cierres_caja'     => count($cierresCaja),
+                'movimientos_caja' => count($movimientosCaja),
+            ],
+            'ventas'           => $ventas,
+            'ventas_detalle'   => $detalles,
+            'productos'        => $productos,
+            'categorias'       => $categorias,
+            'cierres_caja'     => $cierresCaja,
+            'caja_movimientos' => $movimientosCaja,
+        ];
+
+        $jsonContent = json_encode($backupPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        $base64 = base64_encode($jsonContent);
+        $filename = 'Backup_' . $slugNegocio . '_' . now()->format('Y-m-d_His') . '.json';
+
+        $config = ConfiguracionNegocio::where('negocio_id', $negocioId)
+            ->where('clave', 'whatsapp_settings')
+            ->first();
+        $datos = $config ? json_decode($config->valor, true) : null;
+        $telefono = $datos['telefono'] ?? '63583775';
+        $codigoPais = $datos['codigo_pais'] ?? '591';
+        $cleanPhone = $codigoPais . preg_replace('/\D/', '', $telefono);
+
+        $caption = "💾 *RESPALDO DE DATOS (BACKUP)*\n"
+            . "🏪 *{$nombreNegocio}*\n"
+            . "📅 " . now()->format('d/m/Y H:i') . "\n"
+            . "👤 Generado por: " . ($user->nombre ?? $user->username ?? 'Admin') . "\n\n"
+            . "📊 Ventas: " . count($ventas)
+            . " | Productos: " . count($productos)
+            . " | Categorías: " . count($categorias) . "\n"
+            . "💵 Turnos Caja: " . count($cierresCaja)
+            . " | Movimientos: " . count($movimientosCaja);
+
+        try {
+            $resp = \Illuminate\Support\Facades\Http::timeout(30)->post($this->getWhatsAppServiceUrl() . '/send-document', [
+                'phone'    => $cleanPhone,
+                'base64'   => $base64,
+                'filename' => $filename,
+                'mimetype' => 'application/json',
+                'caption'  => $caption,
+            ]);
+
+            if ($resp->successful()) {
+                return response()->json([
+                    'success'  => true,
+                    'message'  => 'Backup enviado correctamente al WhatsApp configurado',
+                    'filename' => $filename,
+                    'data'     => $backupPayload['resumen'],
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $resp->json('message') ?? 'No se pudo enviar el backup por WhatsApp. Verifica que el QR esté vinculado.'
+            ], 400);
+        } catch (\Throwable $e) {
+            Log::error('Error al enviar Backup por WhatsApp: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'El servicio de WhatsApp no está conectado o no responde. Escanea el QR en el menú WhatsApp.'
+            ], 500);
+        }
     }
 
     public function logout()

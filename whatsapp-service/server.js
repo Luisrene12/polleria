@@ -196,6 +196,70 @@ app.post('/send-pdf', async (req, res) => {
   }
 });
 
+// 2b. Enviar cualquier documento (ej. Backup .json / .sql / .csv) directamente por WhatsApp
+app.post('/send-document', async (req, res) => {
+  if (!isConnected || !sock) {
+    return res.status(400).json({
+      success: false,
+      message: 'WhatsApp no está conectado. Por favor escanea el código QR primero en el menú WhatsApp.'
+    });
+  }
+
+  const { phone, base64, filename, mimetype, caption } = req.body;
+
+  if (!phone || !base64) {
+    return res.status(400).json({
+      success: false,
+      message: 'Faltan parámetros: phone o base64 requeridos'
+    });
+  }
+
+  try {
+    let cleanPhone = phone.toString().replace(/\D/g, '');
+    if (!cleanPhone.startsWith('591') && cleanPhone.length <= 8) {
+      cleanPhone = `591${cleanPhone}`;
+    }
+
+    const jid = `${cleanPhone}@s.whatsapp.net`;
+    let base64Data = base64;
+    if (base64Data.includes(',')) {
+      base64Data = base64Data.split(',')[1];
+    }
+
+    const buffer = Buffer.from(base64Data, 'base64');
+    const docName = filename || 'backup_polleria.json';
+    const docMime = mimetype || 'application/json';
+
+    console.log(`📤 [WHATSAPP-BOT] Enviando documento (${docName}) a ${jid}...`);
+
+    const messagePayload = {
+      document: buffer,
+      mimetype: docMime,
+      fileName: docName
+    };
+
+    if (caption && typeof caption === 'string' && caption.trim().length > 0) {
+      messagePayload.caption = caption.trim();
+    }
+
+    const result = await sock.sendMessage(jid, messagePayload);
+
+    console.log(`✅ [WHATSAPP-BOT] Documento ${docName} enviado exitosamente a ${jid}`);
+
+    res.json({
+      success: true,
+      message: `Documento ${docName} enviado por WhatsApp con éxito`,
+      id: result?.key?.id
+    });
+  } catch (err) {
+    console.error('❌ [WHATSAPP-BOT] Error al enviar documento:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Error al enviar el archivo por WhatsApp: ' + err.message
+    });
+  }
+});
+
 // 3. Enviar texto plano
 app.post('/send-text', async (req, res) => {
   if (!isConnected || !sock) {

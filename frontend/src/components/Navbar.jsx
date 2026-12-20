@@ -58,72 +58,61 @@ export default function Navbar() {
         </svg>
       </div>
 
-      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex items-center justify-between h-20">
+      <div className="max-w-[1920px] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
+        <div className="flex items-center justify-between gap-2 h-16 lg:h-[72px]">
           
-          {/* LEFT: Logo El Pollón + Botón Menú Hamburguesa */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="flex items-center space-x-3 cursor-pointer select-none group" onClick={() => navigate('/')}>
+          {/* LEFT: Logo del Restaurante */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center space-x-2.5 cursor-pointer select-none group" onClick={() => navigate('/')}>
                {/* Emblema circular del pollito */}
-               <div className="w-11 h-11 xl:w-12 xl:h-12 rounded-full bg-gradient-to-tr from-orange-500 via-amber-500 to-yellow-400 p-[2px] shadow-lg shadow-orange-500/30 group-hover:scale-105 transition-transform duration-300 shrink-0">
-                  <div className="w-full h-full rounded-full bg-[#14171d] flex items-center justify-center text-2xl xl:text-3xl">
+               <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-full bg-gradient-to-tr from-orange-500 via-amber-500 to-yellow-400 p-[2px] shadow-lg shadow-orange-500/30 group-hover:scale-105 transition-transform duration-300 shrink-0">
+                  <div className="w-full h-full rounded-full bg-[#14171d] flex items-center justify-center text-xl xl:text-2xl">
                      🐔
                   </div>
                </div>
                
                <div className="flex flex-col">
-                  <h1 className="text-base xl:text-xl font-[900] tracking-tight text-white leading-none truncate max-w-[140px] sm:max-w-[190px] xl:max-w-[260px]">
+                  <h1 className="text-sm xl:text-base font-[900] tracking-tight text-white leading-none truncate max-w-[125px] sm:max-w-[160px] 2xl:max-w-[220px]">
                     {user?.negocio?.nombre || user?.negocio?.nombre_comercial || 'El Pollón'}
                   </h1>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-[10px] text-white font-black tracking-widest uppercase">POS</span>
-                    <span className="text-[10px] text-orange-500 font-black">•</span>
-                    <span className="text-[10px] text-orange-400 font-black tracking-widest uppercase">MANAGEMENT</span>
+                  <div className="flex items-center gap-1 mt-1">
+                    <span className="text-[9px] text-white font-black tracking-widest uppercase">POS</span>
+                    <span className="text-[9px] text-orange-500 font-black">•</span>
+                    <span className="text-[9px] text-orange-400 font-black tracking-widest uppercase">MANAGEMENT</span>
                   </div>
                </div>
             </div>
-
-            {/* Botón de Menú Hamburguesa idéntico al de la imagen */}
-            <button 
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="w-9 h-9 xl:w-10 xl:h-10 rounded-2xl bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] flex items-center justify-center text-white transition-all shadow-md cursor-pointer ml-1 shrink-0"
-              title="Menú lateral"
-            >
-              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
           </div>
 
-          {/* CENTER: Desktop Menu Items con Píldoras */}
-          <div className="hidden lg:flex items-center space-x-1 overflow-x-auto no-scrollbar px-2">
+          {/* CENTER: Desktop Menu Items compactos sin scrollbar ni solapamiento */}
+          <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-0.5 xl:gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-1">
             
-            {/* VENTAS (Píldora Naranja Brillante activa) */}
+            {/* VENTAS */}
             {tienePermiso('ventas.view') && (
               <Link 
                 to="/ventas/nueva" 
-                className={`px-3 xl:px-4 py-2 rounded-full flex items-center gap-1.5 font-black text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-300 shrink-0 ${
+                className={`px-2.5 xl:px-3 py-1.5 rounded-full flex items-center gap-1 font-black text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                   isActive('/ventas/nueva') 
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/40 hover:brightness-110' 
                     : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29] rounded-xl'
                 }`}
               >
-                <span className="text-sm xl:text-base leading-none">🛒</span>
+                <span className="text-sm leading-none">🛒</span>
                 <span>VENTAS</span>
               </Link>
             )}
 
-            {/* CAJA (Movimientos y Arqueo) */}
+            {/* CAJA */}
             {tienePermiso('caja.view') && (
               <Link 
                 to="/caja" 
-                className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                   isActive('/caja') 
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                     : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                 }`}
               >
-                <span className="text-sm xl:text-base leading-none">💵</span>
+                <span className="text-sm leading-none">💵</span>
                 <span>CAJA</span>
               </Link>
             )}
@@ -134,13 +123,13 @@ export default function Navbar() {
                 {tienePermiso('reportes.view') && (
                   <Link 
                     to="/reportes/dashboard" 
-                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                       isActive('/reportes/dashboard') 
                         ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                         : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                     }`}
                   >
-                    <span className="text-sm xl:text-base leading-none">🏠</span>
+                    <span className="text-sm leading-none">🏠</span>
                     <span>DASHBOARD</span>
                   </Link>
                 )}
@@ -149,32 +138,32 @@ export default function Navbar() {
                 {tienePermiso('reportes.view') && (
                   <Link 
                     to="/reportes/ventas" 
-                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                       isActive('/reportes/ventas') 
                         ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                         : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                     }`}
                   >
-                    <span className="text-sm xl:text-base leading-none">📊</span>
+                    <span className="text-sm leading-none">📊</span>
                     <span>REPORTES</span>
                   </Link>
                 )}
 
-                {/* CATEGORÍAS (4 Cuadrados Amarillos) */}
+                {/* CATEGORÍAS */}
                 {tienePermiso('categorias.view') && (
                   <Link 
                     to="/categorias" 
-                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                       isActive('/categorias') 
                         ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                         : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                     }`}
                   >
-                    <span className="grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0">
-                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
-                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
-                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
-                      <span className="bg-amber-400 rounded-[1px] w-1.5 h-1.5"></span>
+                    <span className="grid grid-cols-2 gap-0.5 w-3 h-3 shrink-0">
+                      <span className="bg-amber-400 rounded-[1px] w-1 h-1"></span>
+                      <span className="bg-amber-400 rounded-[1px] w-1 h-1"></span>
+                      <span className="bg-amber-400 rounded-[1px] w-1 h-1"></span>
+                      <span className="bg-amber-400 rounded-[1px] w-1 h-1"></span>
                     </span>
                     <span>CATEGORÍAS</span>
                   </Link>
@@ -184,13 +173,13 @@ export default function Navbar() {
                 {tienePermiso('productos.view') && (
                   <Link 
                     to="/productos" 
-                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                       isActive('/productos') 
                         ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                         : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                     }`}
                   >
-                    <span className="text-sm xl:text-base leading-none text-amber-400">📦</span>
+                    <span className="text-sm leading-none text-amber-400">📦</span>
                     <span>PRODUCTOS</span>
                   </Link>
                 )}
@@ -199,13 +188,13 @@ export default function Navbar() {
                 {tienePermiso('whatsapp.view') && (user?.rol === 'admin' || user?.rol === 'super_admin' || hasModulo('whatsapp_bot')) && (
                   <Link 
                     to="/whatsapp" 
-                    className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                       isActive('/whatsapp') 
                         ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                         : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                     }`}
                   >
-                    <span className="text-sm xl:text-base leading-none text-emerald-400">💬</span>
+                    <span className="text-sm leading-none text-emerald-400">💬</span>
                     <span>WHATSAPP</span>
                   </Link>
                 )}
@@ -217,13 +206,13 @@ export default function Navbar() {
             {tienePermiso('usuarios.view') && hasModulo('usuarios_roles') && (
               <Link 
                 to="/usuarios" 
-                className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                   isActive('/usuarios') 
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                     : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                 }`}
               >
-                <span className="text-sm xl:text-base leading-none">👥</span>
+                <span className="text-sm leading-none">👥</span>
                 <span>USUARIOS</span>
               </Link>
             )}
@@ -232,40 +221,40 @@ export default function Navbar() {
             {tienePermiso('ajustes.view') && (
               <Link 
                 to="/configuracion" 
-                className={`px-2.5 xl:px-3.5 py-2 rounded-xl flex items-center gap-1.5 font-extrabold text-[11px] xl:text-xs uppercase tracking-wider transition-all duration-200 shrink-0 ${
+                className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
                   isActive('/configuracion') 
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
                     : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
                 }`}
               >
-                <span className="text-sm xl:text-base leading-none">⚙️</span>
+                <span className="text-sm leading-none">⚙️</span>
                 <span>AJUSTES</span>
               </Link>
             )}
           </div>
 
-          {/* RIGHT: Clock & User Dropdown */}
-          <div className="flex items-center space-x-2 xl:space-x-3 shrink-0">
+          {/* RIGHT: Clock & User Dropdown & Logout */}
+          <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
              
-             {/* Box de Hora y Fecha digital idéntico al diseño */}
-             <div className="hidden 2xl:flex flex-col items-center justify-center bg-[#171b23] border border-[#272d3b] rounded-2xl px-3.5 py-1.5 shadow-inner">
-               <span className="text-xs font-mono font-black text-white tracking-wider">
+             {/* Box de Hora y Fecha digital (solo visible cuando hay espacio suficiente) */}
+             <div className="hidden min-[1440px]:flex flex-col items-center justify-center bg-[#171b23] border border-[#272d3b] rounded-xl px-2.5 py-1 shadow-inner whitespace-nowrap shrink-0">
+               <span className="text-[11px] font-mono font-black text-white tracking-wider leading-tight">
                  {currentTime.time}
                </span>
-               <span className="text-[10px] font-mono text-zinc-400 font-bold mt-0.5">
+               <span className="text-[9px] font-mono text-zinc-400 font-bold leading-tight mt-0.5">
                  {currentTime.date}
                </span>
              </div>
 
              {/* Pill de Usuario con Avatar Dorado y Dropdown */}
-             <div className="relative">
+             <div className="relative shrink-0">
                <button
                  onClick={() => setUserDropdown(!userDropdown)}
-                 className="flex items-center gap-1.5 bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] rounded-full px-3 py-2 text-xs font-bold text-white transition-all shadow-md cursor-pointer"
+                 className="flex items-center gap-1.5 bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] rounded-full px-2.5 py-1.5 text-[11px] font-bold text-white transition-all shadow-md cursor-pointer whitespace-nowrap"
                >
-                 <span className="text-amber-400 text-sm">👤</span>
-                 <span className="font-extrabold max-w-[100px] truncate">{user?.nombre || user?.username || 'Administrador'}</span>
-                 <span className="text-zinc-400 text-[10px] ml-0.5">▼</span>
+                 <span className="text-amber-400 text-xs">👤</span>
+                 <span className="font-extrabold max-w-[85px] xl:max-w-[110px] truncate">{user?.nombre || user?.username || 'Administrador'}</span>
+                 <span className="text-zinc-400 text-[9px]">▼</span>
                </button>
 
                {/* Dropdown Menu */}
@@ -286,25 +275,25 @@ export default function Navbar() {
                )}
              </div>
 
-             {/* Botón Cerrar Sesión Directo al lado de Administrador */}
+             {/* Botón Cerrar Sesión Directo */}
              <button
                onClick={handleLogout}
-               className="flex items-center gap-1.5 bg-gradient-to-r from-red-600/20 to-rose-600/10 hover:from-red-600 hover:to-rose-600 border border-red-500/30 hover:border-red-500 rounded-full px-3.5 py-2 text-xs font-black text-rose-300 hover:text-white transition-all shadow-md cursor-pointer active:scale-95 group shrink-0"
+               className="flex items-center gap-1 bg-gradient-to-r from-red-600/20 to-rose-600/10 hover:from-red-600 hover:to-rose-600 border border-red-500/30 hover:border-red-500 rounded-full px-3 py-1.5 text-[11px] font-black text-rose-300 hover:text-white transition-all shadow-md cursor-pointer active:scale-95 group shrink-0 whitespace-nowrap"
                title="Cerrar Sesión"
              >
                <span className="text-xs group-hover:scale-110 transition-transform">🚪</span>
-               <span className="uppercase tracking-wider text-[11px] font-black">Cerrar</span>
+               <span className="uppercase tracking-wider text-[10px] font-black">Cerrar</span>
              </button>
 
              {/* Mobile Menu Button */}
              <button 
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="lg:hidden p-2.5 rounded-xl bg-[#171b23] border border-[#272d3b] text-white transition-all active:scale-95"
+                className="lg:hidden p-2 rounded-xl bg-[#171b23] border border-[#272d3b] text-white transition-all active:scale-95 shrink-0"
              >
                 {isMenuOpen ? (
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
                 ) : (
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16m-7 6h7" /></svg>
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16m-7 6h7" /></svg>
                 )}
              </button>
           </div>

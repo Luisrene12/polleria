@@ -2,6 +2,13 @@ import api from './api';
 import { toast } from 'react-hot-toast';
 
 /**
+ * Envía el backup completo (.json) del restaurante directamente al WhatsApp del dueño
+ */
+export const sendBackupWhatsAppBot = async () => {
+  return await api.post('/whatsapp/backup');
+};
+
+/**
  * Envía el PDF de reporte directamente a través del bot sin abrir WhatsApp Web
  */
 export const sendPDFReportBot = async ({ pdf_base64, filename, caption }) => {
