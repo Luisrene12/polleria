@@ -275,11 +275,11 @@ export default function Navbar() {
                )}
              </div>
 
-             {/* Botón Soporte Técnico (abre el modal sin tapar botones) */}
+             {/* Botón Soporte Técnico (color azul/índigo, sin tapar botones) */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-soporte-modal'))}
-              className="hidden sm:flex items-center gap-1 bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] hover:border-orange-500/50 rounded-full px-2.5 py-1.5 text-[11px] font-black text-zinc-200 hover:text-white transition-all shadow-md cursor-pointer shrink-0 whitespace-nowrap"
+              className="hidden sm:flex items-center gap-1 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 border border-indigo-400/40 rounded-full px-3 py-1.5 text-[11px] font-black text-white transition-all shadow-lg shadow-indigo-500/30 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
               title="Soporte Técnico"
             >
               <span className="text-xs leading-none">🎧</span>
