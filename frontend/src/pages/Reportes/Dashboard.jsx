@@ -470,7 +470,7 @@ export default function Dashboard() {
               >
                 <div className="min-w-0 pr-2">
                   <p className="font-bold text-white truncate">
-                    #{h.nota} • {h.cliente || 'Cliente Mostrador'}
+                    #{h.numero_ticket || h.nota} • {h.cliente || 'Cliente Mostrador'}
                   </p>
                   <p className="text-[10px] text-zinc-400 truncate">
                     {h.vendedor || 'Cajero'} • {h.metodo_pago}

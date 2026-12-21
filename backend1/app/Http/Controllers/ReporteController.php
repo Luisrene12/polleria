@@ -294,7 +294,7 @@ class ReporteController extends Controller
         ", $params);
 
         $historialRows = DB::select("
-            SELECT v.id AS nota, v.cliente, v.fecha, v.total, v.metodo_pago,
+            SELECT v.id AS nota, v.numero_ticket, v.cliente, v.fecha, v.total, v.metodo_pago,
                    v.monto_efectivo, v.monto_tarjeta, u.nombre AS vendedor
             FROM ventas v
             INNER JOIN usuarios u ON v.usuario_id = u.id

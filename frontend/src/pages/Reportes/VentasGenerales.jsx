@@ -352,7 +352,7 @@ export default function VentasGenerales() {
 
         // 5. Tabla de Ventas idéntica a la imagen
         const filas = historialFiltrado.map(v => [
-            v.nota ? v.nota.toString() : '—',
+            (v.numero_ticket || v.nota) ? (v.numero_ticket || v.nota).toString() : '—',
             extraerHora(v.fecha),
             v.cliente || 'Cliente Mostrador',
             formatearMetodo(v),
@@ -906,7 +906,12 @@ export default function VentasGenerales() {
                                 <tbody className="divide-y divide-zinc-800/60">
                                     {historialFiltrado.map(v => (
                                         <tr key={v.nota} className="hover:bg-orange-950/10 transition-colors">
-                                            <td className="p-3.5 font-mono font-black text-amber-400">#{v.nota}</td>
+                                            <td className="p-3.5 font-mono font-black text-amber-400">
+                                                #{v.numero_ticket || v.nota}
+                                                {v.numero_ticket && (
+                                                    <span className="block text-[9px] text-zinc-500 font-semibold">ID #{v.nota}</span>
+                                                )}
+                                            </td>
                                             <td className="p-3.5 text-zinc-400">{v.fecha}</td>
                                             <td className="p-3.5 font-bold text-white">{v.cliente || 'Cliente Mostrador'}</td>
                                             <td className="p-3.5 text-zinc-300 max-w-sm truncate" title={v.productos}>
@@ -1351,7 +1356,7 @@ export default function VentasGenerales() {
                         <tbody className="divide-y divide-gray-200">
                             {historialFiltrado.map(v => (
                                 <tr key={v.nota}>
-                                    <td className="p-2">{v.nota}</td>
+                                    <td className="p-2">{v.numero_ticket || v.nota}</td>
                                     <td className="p-2">{extraerHora(v.fecha)}</td>
                                     <td className="p-2">{v.cliente || 'Cliente Mostrador'}</td>
                                     <td className="p-2">{formatearMetodo(v)}</td>
@@ -1376,7 +1381,7 @@ export default function VentasGenerales() {
                                 <span className="text-2xl">🧾</span>
                                 <div>
                                     <h3 className="text-sm font-black uppercase tracking-tight leading-none">
-                                        Ticket #{ticketDetalle.nota}
+                                        Ticket #{ticketDetalle.numero_ticket || ticketDetalle.nota}
                                     </h3>
                                     <p className="text-[10px] text-orange-100 font-bold mt-0.5">
                                         Detalle Completo del Pedido
@@ -1401,7 +1406,7 @@ export default function VentasGenerales() {
                                     </h4>
                                     <p className="text-[10px] text-zinc-400">"El auténtico sabor tradicional"</p>
                                     <div className="inline-block px-3 py-1 bg-orange-500/10 border border-orange-500/30 rounded-full text-amber-400 font-bold text-xs mt-2">
-                                        Comprobante #{ticketDetalle.nota}
+                                        Comprobante #{ticketDetalle.numero_ticket || ticketDetalle.nota}
                                     </div>
                                 </div>
 
@@ -1507,7 +1512,7 @@ export default function VentasGenerales() {
                     <div className="text-center mb-2">
                         <h2 className="font-bold text-base uppercase">POLLERÍA EL POLLÓN</h2>
                         <p className="text-[10px] italic">"El mejor sabor en cada presa"</p>
-                        <p className="text-[10px] font-bold mt-1">TICKET DE VENTA #{ticketDetalle.nota}</p>
+                        <p className="text-[10px] font-bold mt-1">TICKET DE VENTA #{ticketDetalle.numero_ticket || ticketDetalle.nota}</p>
                         <div className="border-b border-black border-dashed my-2"></div>
                     </div>
                     <div className="mb-2 text-[10px] space-y-0.5">
