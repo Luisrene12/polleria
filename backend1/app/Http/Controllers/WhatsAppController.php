@@ -201,7 +201,13 @@ class WhatsAppController extends Controller
     public function sendBackup(Request $request)
     {
         $user = $request->user();
-        $negocioId = $user ? ($user->negocio_id ?? 1) : 1;
+        if (!$user || !in_array($user->rol, ['admin', 'super_admin'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Solo el Administrador puede generar y enviar respaldos (Backup).'
+            ], 403);
+        }
+        $negocioId = $user->negocio_id ?? 1;
 
         $ventas = DB::select('SELECT * FROM ventas WHERE negocio_id = ? ORDER BY id DESC', [$negocioId]);
         $detalles = DB::select('SELECT vd.* FROM ventas_detalle vd INNER JOIN ventas v ON vd.venta_id = v.id WHERE v.negocio_id = ? ORDER BY vd.id DESC', [$negocioId]);

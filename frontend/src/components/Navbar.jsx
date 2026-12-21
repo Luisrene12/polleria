@@ -275,7 +275,18 @@ export default function Navbar() {
                )}
              </div>
 
-             {/* Botón Cerrar Sesión Directo */}
+             {/* Botón Soporte Técnico (abre el modal sin tapar botones) */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-soporte-modal'))}
+              className="hidden sm:flex items-center gap-1 bg-[#171b23] hover:bg-[#202530] border border-[#272d3b] hover:border-orange-500/50 rounded-full px-2.5 py-1.5 text-[11px] font-black text-zinc-200 hover:text-white transition-all shadow-md cursor-pointer shrink-0 whitespace-nowrap"
+              title="Soporte Técnico"
+            >
+              <span className="text-xs leading-none">🎧</span>
+              <span className="uppercase tracking-wider text-[10px] font-black">Soporte</span>
+            </button>
+
+            {/* Botón Cerrar Sesión Directo */}
              <button
                onClick={handleLogout}
                className="flex items-center gap-1 bg-gradient-to-r from-red-600/20 to-rose-600/10 hover:from-red-600 hover:to-rose-600 border border-red-500/30 hover:border-red-500 rounded-full px-3 py-1.5 text-[11px] font-black text-rose-300 hover:text-white transition-all shadow-md cursor-pointer active:scale-95 group shrink-0 whitespace-nowrap"
@@ -358,6 +369,14 @@ export default function Navbar() {
                    <span>CONFIGURACIÓN</span>
                 </Link>
               )}
+              <button
+                type="button"
+                onClick={() => { setIsMenuOpen(false); window.dispatchEvent(new CustomEvent('open-soporte-modal')); }}
+                className="w-full flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider text-zinc-200 hover:bg-[#1a1f29] transition-all cursor-pointer"
+              >
+                <span>🎧</span>
+                <span>SOPORTE TÉCNICO</span>
+              </button>
               <button
                 onClick={() => { setIsMenuOpen(false); handleLogout(); }}
                 className="w-full flex items-center space-x-3 p-3.5 rounded-2xl font-black text-xs uppercase tracking-wider text-rose-400 bg-rose-500/10 hover:bg-rose-600 hover:text-white transition-all cursor-pointer"

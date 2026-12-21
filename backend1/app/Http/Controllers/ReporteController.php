@@ -214,9 +214,11 @@ class ReporteController extends Controller
             $dateFilterV = "v.negocio_id = ? AND v.fecha >= ? AND v.fecha <= ?";
             $params = [$negocioId, $fechaInicio, "{$fechaFin} 23:59:59"];
         } else {
-            $dateFilter  = "negocio_id = ? AND fecha >= CURDATE() AND fecha < DATE_ADD(CURDATE(), INTERVAL 1 DAY)";
-            $dateFilterV = "v.negocio_id = ? AND v.fecha >= CURDATE() AND v.fecha < DATE_ADD(CURDATE(), INTERVAL 1 DAY)";
-            $params = [$negocioId];
+            $hoyInicio = now()->toDateString() . ' 00:00:00';
+            $hoyFin    = now()->toDateString() . ' 23:59:59';
+            $dateFilter  = "negocio_id = ? AND fecha >= ? AND fecha <= ?";
+            $dateFilterV = "v.negocio_id = ? AND v.fecha >= ? AND v.fecha <= ?";
+            $params = [$negocioId, $hoyInicio, $hoyFin];
         }
 
         if ($filtrarU && $uid) {
@@ -345,8 +347,10 @@ class ReporteController extends Controller
             $movFilter = "m.negocio_id = ? AND m.fecha >= ? AND m.fecha <= ?";
             $movParams = [$negocioId, $fechaInicio, "{$fechaFin} 23:59:59"];
         } else {
-            $movFilter = "m.negocio_id = ? AND m.fecha >= CURDATE() AND m.fecha < DATE_ADD(CURDATE(), INTERVAL 1 DAY)";
-            $movParams = [$negocioId];
+            $hoyInicio = now()->toDateString() . ' 00:00:00';
+            $hoyFin    = now()->toDateString() . ' 23:59:59';
+            $movFilter = "m.negocio_id = ? AND m.fecha >= ? AND m.fecha <= ?";
+            $movParams = [$negocioId, $hoyInicio, $hoyFin];
         }
         if ($filtrarU && $uid) {
             $movFilter .= " AND m.usuario_id = ?";

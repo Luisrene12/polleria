@@ -537,8 +537,10 @@ class SuperAdminController extends Controller
                 'observaciones' => "Archivado: {$motivo}"
             ]);
 
-        // Desactivar usuarios
-        Usuario::where('negocio_id', $id)->update(['activo' => 0]);
+        // Desactivar usuarios (nunca desactivar al Super Admin)
+        Usuario::where('negocio_id', $id)
+            ->where('rol', '!=', 'super_admin')
+            ->update(['activo' => 0]);
 
         // Desactivar dominios
         Dominio::where('negocio_id', $id)->update(['activo' => 0]);
@@ -745,8 +747,10 @@ class SuperAdminController extends Controller
                 ->where('estado', 'activa')
                 ->update(['estado' => 'suspendida', 'observaciones' => $motivo]);
 
-            // Desactivar usuarios del negocio para impedir login
-            Usuario::where('negocio_id', $id)->update(['activo' => 0]);
+            // Desactivar usuarios del negocio para impedir login (nunca desactivar al Super Admin)
+            Usuario::where('negocio_id', $id)
+                ->where('rol', '!=', 'super_admin')
+                ->update(['activo' => 0]);
         } elseif ($nuevoEstado === 'activo') {
             Suscripcion::where('negocio_id', $id)
                 ->where('estado', 'suspendida')
@@ -1604,12 +1608,7 @@ class SuperAdminController extends Controller
             });
         }
 
-        $usuarios = $query->get()->map(function ($u) {
-            $u->permisos = $u->getPermisosEfectivos();
-            return $u;
-        });
-
-        return response()->json($usuarios);
+        return response()->json($query->get());
     }
 
     public function createUsuario(Request $request)
@@ -1831,12 +1830,7 @@ class SuperAdminController extends Controller
             });
         }
 
-        $usuarios = $query->get()->map(function ($u) {
-            $u->permisos = $u->getPermisosEfectivos();
-            return $u;
-        });
-
-        return response()->json($usuarios);
+        return response()->json($query->get());
     }
 
     public function createTicket(Request $request)

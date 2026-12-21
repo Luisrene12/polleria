@@ -641,15 +641,17 @@ export default function VentasGenerales() {
                         <span>Enviar a WhatsApp (PDF)</span>
                     </button>
 
-                    <button
-                        onClick={handleEnviarBackupWhatsApp}
-                        disabled={enviandoBackup}
-                        className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-indigo-950/40 border border-indigo-400/30 active:scale-95 disabled:opacity-50"
-                        title="Genera un respaldo completo (.json) de ventas, productos, categorías y movimientos de caja y lo envía a WhatsApp"
-                    >
-                        <span className="text-base">💾</span>
-                        <span>{enviandoBackup ? 'Enviando Backup...' : 'Backup a WhatsApp'}</span>
-                    </button>
+                    {esAdmin && (
+                        <button
+                            onClick={handleEnviarBackupWhatsApp}
+                            disabled={enviandoBackup}
+                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-indigo-950/40 border border-indigo-400/30 active:scale-95 disabled:opacity-50"
+                            title="Genera un respaldo completo (.json) de ventas, productos, categorías y movimientos de caja y lo envía a WhatsApp"
+                        >
+                            <span className="text-base">💾</span>
+                            <span>{enviandoBackup ? 'Enviando Backup...' : 'Backup a WhatsApp'}</span>
+                        </button>
+                    )}
 
                     <button
                         onClick={handleDescargarPDF}

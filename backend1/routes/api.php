@@ -12,6 +12,7 @@ use App\Http\Controllers\WhatsAppController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\BillingConfigController;
 use App\Http\Controllers\ConfiguracionNegocioController;
+use App\Http\Controllers\SoporteClienteController;
 
 use App\Http\Controllers\ImageProxyController;
 
@@ -212,5 +213,13 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
     Route::prefix('configuracion-restaurante')->group(function () {
         Route::get('/',  [ConfiguracionNegocioController::class, 'get']);
         Route::post('/', [ConfiguracionNegocioController::class, 'update']);
+    });
+
+    // 10. Soporte Técnico del Cliente (Restaurante -> SuperAdmin)
+    Route::prefix('soporte-cliente')->group(function () {
+        Route::get('/',              [SoporteClienteController::class, 'index']);
+        Route::post('/',             [SoporteClienteController::class, 'store']);
+        Route::get('/{id}',          [SoporteClienteController::class, 'show']);
+        Route::post('/{id}/responder', [SoporteClienteController::class, 'responder']);
     });
 });
