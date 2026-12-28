@@ -130,8 +130,8 @@ Route::prefix('super-admin')->middleware(['auth:sanctum', 'super_admin'])->group
 // ─── RUTAS PROTEGIDAS POR TOKEN SANCTUM (NEGOCIO / POS) ───────────────────────
 Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
 
-    // 1. Usuarios (Administración del Negocio — validado por permisos granulares y módulo)
-    Route::prefix('usuarios')->middleware('modulo:usuarios_roles')->group(function () {
+    // 1. Usuarios (Administración del Negocio — validado por permisos granulares)
+    Route::prefix('usuarios')->group(function () {
         Route::get('/', [UsuarioController::class, 'getAll']);
         Route::get('/{id}', [UsuarioController::class, 'getById']);
         Route::post('/', [UsuarioController::class, 'create']);
@@ -140,7 +140,7 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
     });
 
     // 2. Categorías (validado por permisos granulares en CategoriaController)
-    Route::prefix('categorias')->middleware('modulo:inventario_basico')->group(function () {
+    Route::prefix('categorias')->group(function () {
         Route::get('/', [CategoriaController::class, 'getAll']);
         Route::get('/{id}', [CategoriaController::class, 'getById']);
         Route::post('/', [CategoriaController::class, 'create']);
@@ -149,7 +149,7 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
     });
 
     // 3. Productos (validado por permisos granulares en ProductoController)
-    Route::prefix('productos')->middleware('modulo:inventario_basico')->group(function () {
+    Route::prefix('productos')->group(function () {
         Route::get('/', [ProductoController::class, 'getAll']);
         Route::get('/{id}', [ProductoController::class, 'getById']);
         Route::post('/', [ProductoController::class, 'create']);
@@ -159,7 +159,7 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
     });
 
     // 4. Ventas
-    Route::prefix('ventas')->middleware('modulo:pos_ventas')->group(function () {
+    Route::prefix('ventas')->group(function () {
         Route::post('/', [VentaController::class, 'registrar']);
         Route::put('/{id}', [VentaController::class, 'actualizar']);
         Route::delete('/{id}', [VentaController::class, 'eliminar']);
@@ -167,7 +167,7 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
     });
 
     // 5. Caja (Apertura, Movimientos y Cierre)
-    Route::prefix('caja')->middleware('modulo:caja_cierres')->group(function () {
+    Route::prefix('caja')->group(function () {
         Route::get('/estado', [CajaController::class, 'getEstado']);
         Route::post('/abrir', [CajaController::class, 'abrir']);
         Route::post('/movimiento', [CajaController::class, 'registrarMovimiento']);
@@ -237,14 +237,14 @@ Route::middleware(['auth:sanctum', 'negocio_activo'])->group(function () {
         Route::delete('/{id}',[ClienteController::class, 'destroy']);
     });
 
-    Route::prefix('proveedores')->middleware('modulo:inventario_avanzado')->group(function () {
+    Route::prefix('proveedores')->group(function () {
         Route::get('/',       [ProveedorController::class, 'index']);
         Route::post('/',      [ProveedorController::class, 'store']);
         Route::put('/{id}',   [ProveedorController::class, 'update']);
         Route::delete('/{id}',[ProveedorController::class, 'destroy']);
     });
 
-    Route::prefix('compras')->middleware('modulo:inventario_avanzado')->group(function () {
+    Route::prefix('compras')->group(function () {
         Route::get('/',  [CompraController::class, 'index']);
         Route::post('/', [CompraController::class, 'store']);
     });

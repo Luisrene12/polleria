@@ -20,21 +20,22 @@ class SaasModulesTest extends TestCase
 
     public function test_public_tenant_branding_resolves_by_slug(): void
     {
+        $slug = 'churrasqueria-test-' . uniqid();
         Negocio::create([
             'nombre_comercial' => 'Churrasquería Manu',
-            'email'            => 'manu@churrasqueria.bo',
-            'slug'             => 'churrasqueriamanu',
+            'email'            => 'manu-' . uniqid() . '@churrasqueria.bo',
+            'slug'             => $slug,
             'color_tema'       => '#10b981',
             'slogan'           => 'Las mejores carnes',
             'estado'           => 'activo',
         ]);
 
-        $response = $this->getJson('/api/public/tenant-branding?slug=churrasqueriamanu');
+        $response = $this->getJson('/api/public/tenant-branding?slug=' . $slug);
 
         $response->assertOk()
             ->assertJsonFragment([
                 'nombre_comercial' => 'Churrasquería Manu',
-                'slug'             => 'churrasqueriamanu',
+                'slug'             => $slug,
                 'color_tema'       => '#10b981',
             ]);
     }
