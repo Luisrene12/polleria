@@ -427,128 +427,145 @@ export default function UsuariosAdmin() {
 
       </div>
 
-      {/* MODAL REDONDEADO PARA CREAR / EDITAR USUARIO */}
+      {/* MODAL EJECUTIVO PARA CREAR / EDITAR USUARIO */}
       {showModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-[#131720] rounded-[32px] shadow-2xl w-full max-w-2xl p-6 sm:p-8 transform animate-in zoom-in-95 duration-200 border-2 border-orange-500/40 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-[#0f131c] rounded-[28px] shadow-2xl shadow-black/60 w-full max-w-4xl transform animate-in zoom-in-95 duration-200 border border-orange-500/30 max-h-[92vh] flex flex-col overflow-hidden">
             
             {/* Header Modal */}
-            <div className="flex justify-between items-center pb-4 border-b border-[#242b3a] shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-xl text-white shadow-md shadow-orange-500/30">
+            <div className="flex justify-between items-center px-6 sm:px-8 py-4 sm:py-5 bg-gradient-to-r from-[#161b28] via-[#131824] to-[#161b28] border-b border-white/10 shrink-0">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-xl text-white shadow-lg shadow-orange-500/30 shrink-0">
                   {editingId ? '✏️' : '👥'}
                 </div>
                 <div>
-                  <h3 className="text-lg font-[950] text-white tracking-tight leading-none">
+                  <h3 className="text-lg sm:text-xl font-[950] text-white tracking-tight leading-none">
                     {editingId ? 'Modificar Usuario' : 'Registrar Nuevo Personal'}
                   </h3>
-                  <p className="text-[11px] text-amber-400 font-bold mt-1">
-                    {editingId ? nombre : 'Completa las credenciales de acceso'}
+                  <p className="text-xs text-amber-400 font-bold mt-1 flex items-center gap-1.5">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400" />
+                    {editingId ? nombre : 'Completa las credenciales y define los accesos por módulo'}
                   </p>
                 </div>
               </div>
               <button 
+                type="button"
                 onClick={closeModal} 
-                className="w-8 h-8 rounded-full bg-[#1e2535] hover:bg-rose-500 hover:text-white text-zinc-400 flex items-center justify-center text-xs font-black transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-[#1e2535] hover:bg-rose-500 hover:text-white text-zinc-400 border border-white/10 flex items-center justify-center text-sm font-black transition-all cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            {/* Formulario */}
-            <form onSubmit={handleSubmit} className="space-y-3.5 pt-4 overflow-y-auto pr-1 no-scrollbar flex-1">
-              
-              <div>
-                <label className="text-xs font-black text-amber-400 uppercase tracking-widest ml-3 mb-1 block">
-                  Nombre Completo *
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  placeholder="Ej: Juan Pérez"
-                  value={nombre}
-                  onChange={e => setNombre(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[#191e2b] border border-[#2b354a] focus:border-orange-500 rounded-full outline-none font-bold text-sm text-white placeholder-zinc-500 transition-all shadow-inner"
+            {/* Formulario con cuerpo desplazable y pie fijo */}
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+              <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-5 space-y-5 no-scrollbar">
+                
+                {/* Bloque de Credenciales en 2 columnas */}
+                <div className="bg-[#161b26] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+                    <span className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+                      <span>🪪</span> Datos de Cuenta y Rol
+                    </span>
+                    <span className="text-[11px] font-semibold text-zinc-400">
+                      Campos obligatorios (*)
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-[11px] font-black text-amber-400 uppercase tracking-widest ml-1 mb-1.5 block">
+                        Nombre Completo *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        autoFocus
+                        placeholder="Ej: Juan Pérez"
+                        value={nombre}
+                        onChange={e => setNombre(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-[#0f131c] border border-[#2b354a] focus:border-orange-500 rounded-xl outline-none font-bold text-sm text-white placeholder-zinc-500 transition-all shadow-inner"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-black text-amber-400 uppercase tracking-widest ml-1 mb-1.5 block">
+                        Usuario de Login *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Ej: jperez"
+                        value={username}
+                        onChange={e => setUsername(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-[#0f131c] border border-[#2b354a] focus:border-orange-500 rounded-xl outline-none font-mono font-bold text-sm text-white placeholder-zinc-500 transition-all shadow-inner"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-black text-amber-400 uppercase tracking-widest ml-1 mb-1.5 block">
+                        PIN Numérico {editingId ? '(Opcional)' : '*'}
+                      </label>
+                      <input
+                        type="password"
+                        pattern="\d*"
+                        required={!editingId}
+                        placeholder={editingId ? 'Dejar vacío para no cambiar' : '••••'}
+                        maxLength="8"
+                        value={pin}
+                        onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
+                        className="w-full px-4 py-2.5 bg-[#0f131c] border border-[#2b354a] focus:border-orange-500 rounded-xl outline-none font-mono font-black text-center tracking-[0.35em] text-sm text-amber-400 placeholder:tracking-normal placeholder:font-sans placeholder:font-semibold placeholder-zinc-500 transition-all shadow-inner"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-black text-amber-400 uppercase tracking-widest ml-1 mb-1.5 block">
+                        Rol / Permiso *
+                      </label>
+                      <select
+                        value={rol}
+                        onChange={e => {
+                          const nuevoRol = e.target.value;
+                          setRol(nuevoRol);
+                          if (!editingId) {
+                            setPermisosForm(getDefaultPermisosPorRol(nuevoRol));
+                          }
+                        }}
+                        className="w-full px-4 py-2.5 bg-[#0f131c] border border-[#2b354a] focus:border-orange-500 rounded-xl outline-none font-bold text-sm text-white transition-all shadow-inner cursor-pointer"
+                      >
+                        <option value="super_admin">Super Administrador (Control Total Global)</option>
+                        <option value="admin">Administrador (Control de Negocio)</option>
+                        <option value="seller">Cajero / POS (Ventas y Cobros)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Permisos Granulares agrupados por módulo */}
+                <PermisosGrid
+                  permisos={rol === 'super_admin' ? getDefaultPermisosPorRol('super_admin') : permisosForm}
+                  onChange={setPermisosForm}
+                  disabled={rol === 'super_admin'}
+                  accentColor="#f97316"
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-black text-amber-400 uppercase tracking-widest ml-3 mb-1 block">
-                  Usuario de Login *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ej: jperez"
-                  value={username}
-                  onChange={e => setUsername(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[#191e2b] border border-[#2b354a] focus:border-orange-500 rounded-full outline-none font-mono font-bold text-xs text-white placeholder-zinc-500 transition-all shadow-inner"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-black text-amber-400 uppercase tracking-widest ml-3 mb-1 block">
-                  PIN Numérico {editingId ? '(Opcional, dejar vacío para no cambiar)' : '*'}
-                </label>
-                <input
-                  type="password"
-                  pattern="\d*"
-                  required={!editingId}
-                  placeholder="••••"
-                  maxLength="8"
-                  value={pin}
-                  onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
-                  className="w-full px-4 py-2.5 bg-[#191e2b] border border-[#2b354a] focus:border-orange-500 rounded-full outline-none font-mono font-black text-center tracking-[0.4em] text-sm text-amber-400 placeholder-zinc-500 transition-all shadow-inner"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-black text-amber-400 uppercase tracking-widest ml-3 mb-1 block">
-                  Rol / Permiso *
-                </label>
-                <select
-                  value={rol}
-                  onChange={e => {
-                    const nuevoRol = e.target.value;
-                    setRol(nuevoRol);
-                    if (!editingId) {
-                      setPermisosForm(getDefaultPermisosPorRol(nuevoRol));
-                    }
-                  }}
-                  className="w-full px-4 py-2.5 bg-[#191e2b] border border-[#2b354a] focus:border-orange-500 rounded-full outline-none font-bold text-xs text-white transition-all shadow-inner cursor-pointer"
-                >
-                  <option value="super_admin">Super Administrador (Control Total Global)</option>
-                  <option value="admin">Administrador (Control de Negocio)</option>
-                  <option value="seller">Cajero / POS (Ventas y Cobros)</option>
-                </select>
-              </div>
-
-              {/* Permisos Granulares Tiqueados (3 columnas) */}
-              <PermisosGrid
-                permisos={rol === 'super_admin' ? getDefaultPermisosPorRol('super_admin') : permisosForm}
-                onChange={setPermisosForm}
-                disabled={rol === 'super_admin'}
-                accentColor="#f97316"
-              />
-
-              {/* Botones de acción Modal */}
-              <div className="flex gap-3 pt-3 border-t border-[#242b3a] shrink-0">
+              {/* Pie fijo con botones de acción */}
+              <div className="flex items-center justify-end gap-3 px-6 sm:px-8 py-4 bg-[#121722] border-t border-white/10 shrink-0">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="flex-1 py-3 text-zinc-400 hover:text-white font-bold uppercase tracking-widest text-xs transition-colors cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#1e2535] hover:bg-[#273045] text-zinc-300 hover:text-white border border-white/10 font-bold uppercase tracking-wider text-xs transition-all cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-full font-black uppercase tracking-widest text-xs shadow-xl shadow-orange-500/30 transition-all cursor-pointer active:scale-95"
+                  className="px-7 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-white rounded-xl font-black uppercase tracking-wider text-xs shadow-lg shadow-orange-500/30 transition-all cursor-pointer active:scale-95"
                 >
                   {editingId ? 'Guardar Cambios' : 'Registrar Usuario'}
                 </button>
               </div>
-
             </form>
 
           </div>

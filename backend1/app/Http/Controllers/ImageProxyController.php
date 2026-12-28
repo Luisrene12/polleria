@@ -53,8 +53,8 @@ class ImageProxyController extends Controller
                 CURLOPT_FOLLOWLOCATION => true,   // seguir redirecciones
                 CURLOPT_MAXREDIRS      => 5,
                 CURLOPT_TIMEOUT        => 15,
-                CURLOPT_SSL_VERIFYPEER => false,  // ignorar SSL inválidos
-                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => (bool) env('IMAGE_PROXY_VERIFY_SSL', true),
+                CURLOPT_SSL_VERIFYHOST => env('IMAGE_PROXY_VERIFY_SSL', true) ? 2 : 0,
                 CURLOPT_USERAGENT      => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
                 CURLOPT_HTTPHEADER     => [
                     'Accept: image/webp,image/apng,image/*,*/*;q=0.8',

@@ -20,6 +20,7 @@ const WhatsAppConfig      = lazy(() => import('./pages/Configuracion/WhatsAppCon
 const FacturacionRestaurante = lazy(() => import('./pages/Configuracion/FacturacionRestaurante'));
 const ConfiguracionRestaurante = lazy(() => import('./pages/Configuracion/ConfiguracionRestaurante'));
 const CajaMovimientos = lazy(() => import('./pages/Caja/CajaMovimientos'));
+const GestionComercial = lazy(() => import('./pages/Operaciones/GestionComercial'));
 const SuperAdminDashboard = lazy(() => import('./pages/SuperAdmin/SuperAdminDashboard'));
 
 // Redirección inicial inteligente según el rol del usuario
@@ -82,6 +83,7 @@ function App() {
                   <Route path="/reportes/ventas"    element={<VentasGenerales />} />
                   <Route path="/configuracion"      element={<ConfiguracionRestaurante />} />
                   <Route path="/usuarios"           element={<UsuariosAdmin />} />
+                  <Route path="/gestion"            element={<GestionComercial />} />
                 </Route>
 
                 {/* Administración — exclusivo administradores y superadministrador */}

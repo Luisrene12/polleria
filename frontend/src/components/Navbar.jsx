@@ -184,6 +184,21 @@ export default function Navbar() {
                   </Link>
                 )}
 
+                {/* GESTIÓN COMERCIAL (Clientes, Compras, Proveedores, Sucursales) */}
+                {(tienePermiso('productos.view') || tienePermiso('ventas.view')) && (
+                  <Link 
+                    to="/gestion" 
+                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-extrabold text-[10.5px] xl:text-[11px] uppercase tracking-wide whitespace-nowrap transition-all duration-200 shrink-0 ${
+                      isActive('/gestion') 
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30 rounded-full' 
+                        : 'text-zinc-300 hover:text-white hover:bg-[#1a1f29]'
+                    }`}
+                  >
+                    <span className="text-sm leading-none">🏢</span>
+                    <span>GESTIÓN</span>
+                  </Link>
+                )}
+
                 {/* WHATSAPP */}
                 {tienePermiso('whatsapp.view') && (user?.rol === 'admin' || user?.rol === 'super_admin' || hasModulo('whatsapp_bot')) && (
                   <Link 

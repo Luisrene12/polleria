@@ -433,19 +433,22 @@ class SuperAdminController extends Controller
             ];
         });
 
-        // 7. Sucursales
+        // 7. Sucursales reales del negocio
         $limiteSucursales = $planActivo ? $planActivo->limite_sucursales : 1;
-        $sucursales = [
-            [
-                'id' => 1,
-                'nombre' => 'Casa Matriz / Local Principal',
-                'direccion' => $negocio->direccion ?: 'Av. Principal #100',
-                'ciudad' => $negocio->ciudad ?: 'La Paz',
-                'telefono' => $negocio->telefono,
-                'es_casa_matriz' => true,
-                'activa' => true,
-            ]
-        ];
+        $sucursalesReales = \App\Models\Sucursal::where('negocio_id', $id)->orderByDesc('es_casa_matriz')->get();
+        $sucursales = $sucursalesReales->isNotEmpty()
+            ? $sucursalesReales->toArray()
+            : [
+                [
+                    'id' => 1,
+                    'nombre' => 'Casa Matriz / Local Principal',
+                    'direccion' => $negocio->direccion ?: 'Av. Principal #100',
+                    'ciudad' => $negocio->ciudad ?: 'La Paz',
+                    'telefono' => $negocio->telefono,
+                    'es_casa_matriz' => true,
+                    'activa' => true,
+                ]
+            ];
 
         // 8. Actividad y Trazabilidad (Auditoría)
         $actividad = Auditoria::with('usuario:id,nombre,username')

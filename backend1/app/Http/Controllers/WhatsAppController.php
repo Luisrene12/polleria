@@ -114,6 +114,11 @@ class WhatsAppController extends Controller
         return env('WHATSAPP_SERVICE_URL', 'http://whatsapp:3002');
     }
 
+    private function getTenantKey(?int $negocioId): string
+    {
+        return 'negocio_' . ($negocioId ?: 1);
+    }
+
     public function getStatus(Request $request)
     {
         $user = $request->user();
@@ -131,9 +136,11 @@ class WhatsAppController extends Controller
         $digits = preg_replace('/\D/', '', $telefono);
         $completo = str_starts_with($digits, $codigoPais) ? $digits : ($codigoPais . $digits);
 
-        // Consultar al microservicio Bot de WhatsApp
+        // Consultar al microservicio Bot de WhatsApp aislado por restaurante
         try {
-            $resp = \Illuminate\Support\Facades\Http::timeout(5)->get($this->getWhatsAppServiceUrl() . '/status');
+            $resp = \Illuminate\Support\Facades\Http::timeout(5)->get($this->getWhatsAppServiceUrl() . '/status', [
+                'tenant' => $this->getTenantKey($negocioId),
+            ]);
             if ($resp->successful()) {
                 $botData = $resp->json();
                 return response()->json([
@@ -264,6 +271,7 @@ class WhatsAppController extends Controller
 
         try {
             $resp = \Illuminate\Support\Facades\Http::timeout(30)->post($this->getWhatsAppServiceUrl() . '/send-document', [
+                'tenant'   => $this->getTenantKey($negocioId),
                 'phone'    => $cleanPhone,
                 'base64'   => $base64,
                 'filename' => $filename,
@@ -293,10 +301,13 @@ class WhatsAppController extends Controller
         }
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
+        $negocioId = $request->user()?->negocio_id ?? 1;
         try {
-            \Illuminate\Support\Facades\Http::timeout(5)->post($this->getWhatsAppServiceUrl() . '/logout');
+            \Illuminate\Support\Facades\Http::timeout(5)->post($this->getWhatsAppServiceUrl() . '/logout', [
+                'tenant' => $this->getTenantKey($negocioId),
+            ]);
         } catch (\Throwable $e) {}
 
         return response()->json([
@@ -305,10 +316,13 @@ class WhatsAppController extends Controller
         ]);
     }
 
-    public function reset()
+    public function reset(Request $request)
     {
+        $negocioId = $request->user()?->negocio_id ?? 1;
         try {
-            \Illuminate\Support\Facades\Http::timeout(5)->post($this->getWhatsAppServiceUrl() . '/restart');
+            \Illuminate\Support\Facades\Http::timeout(5)->post($this->getWhatsAppServiceUrl() . '/restart', [
+                'tenant' => $this->getTenantKey($negocioId),
+            ]);
         } catch (\Throwable $e) {}
 
         return response()->json([
@@ -317,10 +331,13 @@ class WhatsAppController extends Controller
         ]);
     }
 
-    public function fullReset()
+    public function fullReset(Request $request)
     {
+        $negocioId = $request->user()?->negocio_id ?? 1;
         try {
-            \Illuminate\Support\Facades\Http::timeout(5)->post($this->getWhatsAppServiceUrl() . '/logout');
+            \Illuminate\Support\Facades\Http::timeout(5)->post($this->getWhatsAppServiceUrl() . '/logout', [
+                'tenant' => $this->getTenantKey($negocioId),
+            ]);
         } catch (\Throwable $e) {}
 
         return response()->json([
@@ -351,6 +368,7 @@ class WhatsAppController extends Controller
 
         try {
             $resp = \Illuminate\Support\Facades\Http::timeout(30)->post($this->getWhatsAppServiceUrl() . '/send-pdf', [
+                'tenant'    => $this->getTenantKey($negocioId),
                 'phone'     => $cleanPhone,
                 'pdfBase64' => $request->input('pdf_base64'),
                 'filename'  => $request->input('filename', 'Reporte_Ventas_ElPollon.pdf'),
@@ -412,7 +430,11 @@ class WhatsAppController extends Controller
 
         $host = $request->getSchemeAndHttpHost();
         $url = $host . '/storage/reportes/' . $filename;
-        $downloadUrl = $host . '/api/whatsapp/descargar-pdf/' . $filename;
+        $downloadUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'whatsapp.pdf.download',
+            now()->addHours(24),
+            ['filename' => $filename]
+        );
 
         return response()->json([
             'success'      => true,
@@ -424,10 +446,14 @@ class WhatsAppController extends Controller
     }
 
     /**
-     * Descargar o visualizar el reporte PDF
+     * Descargar o visualizar el reporte PDF (protegido por firma temporal o usuario autenticado)
      */
-    public function downloadPDFReport($filename)
+    public function downloadPDFReport(Request $request, $filename)
     {
+        if (!$request->user() && !$request->hasValidSignature()) {
+            return response()->json(['error' => 'Enlace de descarga inválido o expirado'], 403);
+        }
+
         $cleanName = basename($filename);
         $path = storage_path('app/public/reportes/' . $cleanName);
         if (!file_exists($path)) {

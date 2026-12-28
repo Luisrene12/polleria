@@ -9,6 +9,61 @@ use Illuminate\Http\Request;
 class ConfiguracionNegocioController extends Controller
 {
     /**
+     * Endpoint público para cargar branding (nombre, logo, color, slogan) según subdominio o slug.
+     */
+    public function publicTenantBranding(Request $request)
+    {
+        $slug = trim((string) $request->query('slug', ''));
+        $host = strtolower(trim((string) $request->query('host', $request->getHost())));
+
+        $negocio = null;
+
+        if ($slug !== '') {
+            $negocio = Negocio::where('slug', $slug)->first();
+        }
+
+        if (!$negocio && $host !== '' && !in_array($host, ['localhost', '127.0.0.1'], true)) {
+            // Buscar en dominios registrados o extraer primer segmento como subdominio
+            $dominio = \App\Models\Dominio::where('dominio_personalizado', $host)
+                ->orWhere('subdominio', $host)
+                ->first();
+            if ($dominio) {
+                $negocio = Negocio::find($dominio->negocio_id);
+            } else {
+                $sub = explode('.', $host)[0] ?? '';
+                if ($sub !== '' && $sub !== 'www') {
+                    $negocio = Negocio::where('slug', $sub)->first();
+                }
+            }
+        }
+
+        if (!$negocio) {
+            $negocio = Negocio::where('id', 1)->first() ?? Negocio::first();
+        }
+
+        if (!$negocio) {
+            return response()->json([
+                'nombre_comercial' => 'Mi Restaurante POS',
+                'slogan'           => 'POS • MANAGEMENT SYSTEM',
+                'color_tema'       => '#f97316',
+                'logo_url'         => null,
+                'slug'             => null,
+                'estado'           => 'activo',
+            ]);
+        }
+
+        return response()->json([
+            'id'               => $negocio->id,
+            'nombre_comercial' => $negocio->nombre_comercial,
+            'slogan'           => $negocio->slogan ?: 'POS • MANAGEMENT SYSTEM',
+            'color_tema'       => $negocio->color_tema ?: '#f97316',
+            'logo_url'         => $negocio->logo_url,
+            'slug'             => $negocio->slug,
+            'estado'           => $negocio->estado,
+        ]);
+    }
+
+    /**
      * Obtener la configuración actual del restaurante autenticado.
      */
     public function get(Request $request)
