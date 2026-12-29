@@ -42,7 +42,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-[#101318]/95 backdrop-blur-xl border-b border-[#212631] sticky top-0 z-[100] shadow-2xl relative">
+    <nav className="bg-[#182236]/95 backdrop-blur-xl border-b border-[#243047] sticky top-0 z-[100] shadow-2xl relative">
       
       {/* Decoración curva naranja detrás del logo en la esquina superior izquierda */}
       <div className="absolute top-0 left-0 w-80 h-full pointer-events-none -z-0 overflow-hidden">

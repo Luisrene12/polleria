@@ -307,10 +307,10 @@ export default function NuevaVenta() {
 
         {/* LEFT CONTAINER: MENÚ & CATÁLOGO */}
         <div className="flex-1 flex flex-col overflow-hidden w-full order-1">
-          <div className="bg-[#12151b] rounded-3xl shadow-2xl flex-1 flex flex-col overflow-hidden border border-[#212631] transition-all duration-300 relative z-10">
+          <div className="bg-[#182236] rounded-3xl shadow-2xl flex-1 flex flex-col overflow-hidden border border-[#243047] transition-all duration-300 relative z-10">
             
             {/* Header del Catálogo */}
-            <div className="p-4 sm:p-5 border-b border-[#212631] bg-[#141820]/90 z-10 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+            <div className="p-4 sm:p-5 border-b border-[#243047] bg-[#182236] z-10 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
               
               {/* Icono Cubiertos + Título */}
               <div className="flex items-center space-x-3.5">
@@ -333,7 +333,7 @@ export default function NuevaVenta() {
                 <input
                   type="text"
                   placeholder="Buscar plato, comida, bebida..."
-                  className="w-full pl-10 pr-8 py-2 bg-[#191d26] border border-[#2a303f] rounded-full text-xs font-semibold text-white placeholder-zinc-500 outline-none focus:border-orange-500 transition-all shadow-inner"
+                  className="w-full pl-10 pr-8 py-2 bg-[#0f172a] border border-[#243047] rounded-full text-xs font-semibold text-white placeholder-zinc-500 outline-none focus:border-orange-500 transition-all shadow-inner"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -349,7 +349,7 @@ export default function NuevaVenta() {
             </div>
 
             {/* Category Filter Pills (Idéntica a la imagen) */}
-            <div className="px-4 sm:px-5 py-3 border-b border-[#212631] bg-[#12151b] flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="px-4 sm:px-5 py-3 border-b border-[#243047] bg-[#182236] flex items-center gap-2 overflow-x-auto no-scrollbar">
               
               {/* TODOS */}
               <button
@@ -357,7 +357,7 @@ export default function NuevaVenta() {
                 className={`px-4 py-2 rounded-2xl font-black text-xs uppercase tracking-wider whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                   selectedCategoria === ''
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30'
-                    : 'bg-[#1a1e27] text-zinc-300 hover:text-white hover:bg-[#222834] border border-[#2a303f]'
+                    : 'bg-[#243047] text-zinc-200 hover:text-white hover:bg-[#2d3b56] border border-[#32415e]'
                 }`}
               >
                 <span>🍱</span>
@@ -395,7 +395,7 @@ export default function NuevaVenta() {
             </div>
 
             {/* Product Cards Grid (Exacto a la foto) */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#0e1015]">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#0f172a]">
               {productosFiltrados.length === 0 ? (
                 <div className="h-64 flex flex-col items-center justify-center text-zinc-500">
                   <span className="text-4xl mb-2 opacity-40">🔍</span>
@@ -415,10 +415,10 @@ export default function NuevaVenta() {
                     return (
                       <div 
                         key={p.id} 
-                        className="bg-[#181b22] rounded-2xl overflow-hidden border border-[#252a36] hover:border-orange-500/60 shadow-lg hover:shadow-orange-950/20 transition-all duration-300 group flex flex-col relative"
+                        className="bg-[#1c273d] rounded-2xl overflow-hidden border border-[#2b3a55] hover:border-orange-500/60 shadow-lg hover:shadow-orange-950/20 transition-all duration-300 group flex flex-col relative"
                       >
                         {/* Image Box */}
-                        <div className="h-36 bg-[#101318] flex items-center justify-center overflow-hidden w-full relative">
+                        <div className="h-36 bg-[#141d30] flex items-center justify-center overflow-hidden w-full relative">
                           
                           {/* Category Tag (Top Left) */}
                           <div className="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-white text-[9px] px-2 py-0.5 rounded font-black uppercase tracking-wider z-10 border border-white/10">
@@ -436,7 +436,7 @@ export default function NuevaVenta() {
                         </div>
                         
                         {/* Content Below Photo */}
-                        <div className="p-3 flex-1 flex flex-col justify-between bg-[#181b22]">
+                        <div className="p-3 flex-1 flex flex-col justify-between bg-[#1c273d]">
                           <div>
                             <h3 className="font-bold text-white text-xs sm:text-sm leading-snug line-clamp-1" title={p.nombre}>
                               {p.nombre}
@@ -478,7 +478,7 @@ export default function NuevaVenta() {
                                   agregarProducto(p);
                                 }
                               }}
-                              className="w-full py-2 bg-[#222732] hover:bg-orange-500 text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer border border-[#2e3442] hover:border-orange-500 active:scale-95 shadow-sm"
+                              className="w-full py-2 bg-[#243047] hover:bg-orange-500 text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer border border-[#32415e] hover:border-orange-500 active:scale-95 shadow-sm"
                             >
                               <span className="text-sm">🛒</span> 
                               <span>Añadir</span>
@@ -497,10 +497,10 @@ export default function NuevaVenta() {
 
         {/* RIGHT CONTAINER: CAJA REGISTRADORA */}
         <div id="caja-registradora" className="w-full lg:w-[410px] h-fit lg:h-full flex flex-col shrink-0 pb-16 lg:pb-0 order-2">
-          <div className="bg-[#12151b] rounded-3xl shadow-2xl flex flex-col h-full w-full overflow-hidden border border-[#212631] relative z-10">
+          <div className="bg-[#182236] rounded-3xl shadow-2xl flex flex-col h-full w-full overflow-hidden border border-[#243047] relative z-10">
             
             {/* Top Header Caja */}
-            <div className="p-4 sm:p-5 border-b border-[#212631] bg-[#141820]/90">
+            <div className="p-4 sm:p-5 border-b border-[#243047] bg-[#182236]">
                <div className="flex justify-between items-start">
                  <div className="flex items-start gap-3">
                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-xl text-white shadow-lg shadow-orange-500/30 shrink-0">
@@ -551,7 +551,7 @@ export default function NuevaVenta() {
             </div>
 
             {/* Scrollable Form & Cart Section */}
-            <div className="flex-1 overflow-y-auto bg-[#0e1015]/80 p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto bg-[#0f172a]/70 p-4 space-y-4">
                
                {/* 1. Cliente Selector */}
                <div className="space-y-2">
@@ -602,7 +602,7 @@ export default function NuevaVenta() {
                      className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
                        metodoPago === 'efectivo'
                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-transparent shadow-md shadow-orange-500/30'
-                         : 'bg-[#1a1e27] text-zinc-300 border-[#2a303f] hover:bg-[#222834]'
+                         : 'bg-[#243047] text-zinc-200 border-[#32415e] hover:bg-[#2d3b56]'
                      }`}
                    >
                      <span className="text-sm">💵</span>
@@ -615,7 +615,7 @@ export default function NuevaVenta() {
                      className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
                        metodoPago === 'qr'
                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-transparent shadow-md shadow-orange-500/30'
-                         : 'bg-[#1a1e27] text-zinc-300 border-[#2a303f] hover:bg-[#222834]'
+                         : 'bg-[#243047] text-zinc-200 border-[#32415e] hover:bg-[#2d3b56]'
                      }`}
                    >
                      <span className="text-sm">📱</span>
@@ -628,7 +628,7 @@ export default function NuevaVenta() {
                      className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
                        metodoPago === 'mixto'
                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-transparent shadow-md shadow-orange-500/30'
-                         : 'bg-[#1a1e27] text-zinc-300 border-[#2a303f] hover:bg-[#222834]'
+                         : 'bg-[#243047] text-zinc-200 border-[#32415e] hover:bg-[#2d3b56]'
                      }`}
                    >
                      <span className="text-sm">⚡</span>

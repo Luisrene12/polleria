@@ -3,14 +3,18 @@
 
 :root {
   --primary: #f97316;
-  --secondary: #0c0e12;
+  --secondary: #0f172a;
   --accent: #facc15;
   --success: #10b981;
+  --fondo: #0f172a;    /* fondo general */
+  --panel: #182236;    /* menú y caja */
+  --tarjeta: #1c273d;  /* productos */
+  --boton: #243047;    /* botones secundarios */
 }
 
 body {
   font-family: 'Outfit', 'Inter', system-ui, sans-serif;
-  background-color: #0c0e12;
+  background-color: var(--fondo);
   color: #f4f4f5;
   margin: 0;
   -webkit-font-smoothing: antialiased;
@@ -39,10 +43,10 @@ h1, h2, h3, h4, h5, h6 {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0c0e12;
+  background: var(--fondo);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2e39;
+  background: var(--boton);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {

@@ -4,7 +4,7 @@ import SoporteWidget from './SoporteWidget';
 
 export default function Layout() {
   return (
-    <div className="min-h-screen bg-[#0b0d11] print:bg-white print:text-black print:min-h-0 flex flex-col font-sans text-white relative overflow-hidden select-none">
+    <div className="min-h-screen bg-[#0f172a] print:bg-white print:text-black print:min-h-0 flex flex-col font-sans text-white relative overflow-hidden select-none">
       
       {/* 1. Ola naranja decorativa en la esquina superior izquierda (Detrás del logo) */}
       <div className="fixed top-0 left-0 w-80 h-36 pointer-events-none z-0 no-print">
