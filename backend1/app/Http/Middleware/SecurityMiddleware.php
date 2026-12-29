@@ -125,9 +125,27 @@ class SecurityMiddleware
     /**
      * Inspección recursiva de cadenas contra ataques XSS, SQL injection y caracteres nulos.
      */
-    private function inspectPayload(mixed $data, ?Request $request = null): void
+    private function inspectPayload(mixed $data, ?Request $request = null, string|int|null $key = null): void
     {
         if (is_string($data)) {
+            // Permitir archivos PDF en Base64 en las rutas de envío/subida de WhatsApp (validando formato Base64)
+            $isPdfField = $key === 'pdf_base64'
+                && $request
+                && ($request->is('api/whatsapp/reporte-pdf') || $request->is('api/whatsapp/subir-pdf'));
+
+            if ($isPdfField) {
+                if (strlen($data) > 15 * 1024 * 1024) {
+                    throw new \Exception("El PDF excede el tamaño máximo permitido (15 MB)");
+                }
+                if (str_contains($data, "\0")) {
+                    throw new \Exception("Caracter nulo detectado en PDF");
+                }
+                if (!preg_match('/^(data:application\/pdf[^,]*;base64,)?[A-Za-z0-9+\/=\r\n]+$/', $data)) {
+                    throw new \Exception("Formato Base64 de PDF inválido");
+                }
+                return;
+            }
+
             // Limitar longitud de cadenas para evitar DoS con payloads enormes
             if (strlen($data) > 65535) {
                 throw new \Exception("Payload excede tamaño máximo permitido");
@@ -156,8 +174,8 @@ class SecurityMiddleware
         }
 
         if (is_array($data)) {
-            foreach ($data as $item) {
-                $this->inspectPayload($item, $request);
+            foreach ($data as $k => $item) {
+                $this->inspectPayload($item, $request, $k);
             }
         }
     }

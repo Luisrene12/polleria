@@ -497,8 +497,7 @@ export default function VentasGenerales() {
                 console.warn('Bot de WhatsApp no respondió:', botErr);
                 const msg = botErr?.response?.data?.message || 'WhatsApp no está vinculado por QR en este restaurante.';
                 toast.dismiss(toastId);
-                toast.error(`⚠️ ${msg} Descargando el PDF para envío manual...`, { duration: 6000 });
-                doc.save(filename);
+                toast.error(`⚠️ ${msg}`, { duration: 6000 });
                 return;
             }
 
