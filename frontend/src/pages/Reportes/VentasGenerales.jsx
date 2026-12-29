@@ -480,35 +480,30 @@ export default function VentasGenerales() {
             caption += `👤 *Por:* ${user?.nombre || 'Administración'}\n`;
             caption += `_Sistema POS El Pollón_`;
 
-            // Intentar envío DIRECTO a través del bot conectado en el sistema (Solo el archivo PDF con su nombre, sin detalle en texto)
+            // Envío DIRECTO del archivo PDF a través del bot conectado en el sistema
             try {
                 const res = await sendPDFReportBot({
                     pdf_base64: pdfBase64,
                     filename: filename,
-                    caption: '' // Sin detalle en texto: la información va exclusivamente dentro del archivo PDF
+                    caption: '' // Solo el archivo PDF directo, sin texto adicional
                 });
 
                 toast.dismiss(toastId);
                 if (res.data?.success) {
-                    toast.success('✅ ¡Reporte PDF enviado directamente al WhatsApp del dueño!', { duration: 6000 });
+                    toast.success('✅ ¡Archivo PDF enviado directamente al WhatsApp configurado!', { duration: 6000 });
                     return;
                 }
             } catch (botErr) {
-                console.warn('Bot de WhatsApp no respondió, usando fallback:', botErr);
+                console.warn('Bot de WhatsApp no respondió:', botErr);
+                const msg = botErr?.response?.data?.message || 'WhatsApp no está vinculado por QR en este restaurante.';
+                toast.dismiss(toastId);
+                toast.error(`⚠️ ${msg} Descargando el PDF para envío manual...`, { duration: 6000 });
+                doc.save(filename);
+                return;
             }
 
-            // Fallback si el bot aún no está vinculado con QR
-            let targetPhone = waConfig.telefono || '63583775';
-            let targetCode = waConfig.codigo_pais || '591';
-            const cleanPhone = formatWhatsAppNumber(targetPhone, targetCode);
-
             toast.dismiss(toastId);
-            toast('⚠️ WhatsApp no está vinculado por QR en el sistema. Abre el menú WHATSAPP para vincularlo. Abriendo chat web...', { icon: '📲', duration: 6000 });
-
-            const fallbackUrl = cleanPhone
-                ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(caption)}`
-                : `https://api.whatsapp.com/send?text=${encodeURIComponent(caption)}`;
-            window.open(fallbackUrl, '_blank');
+            toast.error('⚠️ No se pudo enviar el PDF por WhatsApp. Verifica la conexión QR en el menú WHATSAPP.');
 
         } catch (err) {
             toast.dismiss(toastId);

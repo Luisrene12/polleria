@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getVentasPorProducto, getDashboardData } from '../../services/reporteService';
-import { sendWhatsAppReport } from '../../services/whatsappService';
+import { sendPDFReportBot } from '../../services/whatsappService';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { toast } from 'react-hot-toast';
 
 export default function VentasPorProducto() {
@@ -47,11 +49,54 @@ export default function VentasPorProducto() {
   };
 
   const handleWhatsAppReport = async () => {
+    const toastId = toast.loading('Generando y enviando reporte PDF directo a WhatsApp...');
     try {
-      const dashboardStats = stats || await getDashboardData();
-      sendWhatsAppReport(dashboardStats);
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const fechaHoy = getToday();
+      const titulo = 'REPORTE DE VENTAS POR PRODUCTO';
+
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text(titulo, 14, 18);
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Periodo: ${filtroActivo.toUpperCase()} (${fechaHoy})`, 14, 25);
+
+      const rows = (datos || []).map((item, idx) => [
+        idx + 1,
+        item.nombre || item.producto || 'Producto',
+        Number(item.cantidad_total ?? item.cantidad ?? item.unidades ?? 0),
+        `Bs. ${Number(item.total_recaudado ?? item.total ?? 0).toFixed(2)}`
+      ]);
+
+      autoTable(doc, {
+        startY: 32,
+        head: [['#', 'Producto', 'Unidades', 'Total Recaudado']],
+        body: rows.length > 0 ? rows : [['-', 'Sin ventas en el periodo', '0', 'Bs. 0.00']],
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [249, 115, 22] },
+      });
+
+      const filename = `Reporte_Productos_${filtroActivo}_${fechaHoy}.pdf`;
+      const pdf_base64 = doc.output('datauristring');
+
+      const res = await sendPDFReportBot({
+        pdf_base64,
+        filename,
+        caption: ''
+      });
+
+      toast.dismiss(toastId);
+      if (res.data?.success) {
+        toast.success('✅ ¡Archivo PDF enviado directamente al WhatsApp configurado!', { duration: 6000 });
+        return;
+      }
+      toast.error('No se pudo enviar el PDF. Verifica la conexión QR en WHATSAPP.');
     } catch (error) {
-      toast.error('Error al generar reporte de WhatsApp');
+      toast.dismiss(toastId);
+      const msg = error?.response?.data?.message || 'WhatsApp no está conectado por QR en este restaurante.';
+      toast.error(`⚠️ ${msg}`, { duration: 6000 });
     }
   };
 
@@ -118,7 +163,7 @@ export default function VentasPorProducto() {
           onClick={handleWhatsAppReport}
           className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-1 flex items-center gap-2"
         >
-          📱 Enviar Reporte WhatsApp
+          📱 Enviar PDF a WhatsApp
         </button>
       </div>
 
